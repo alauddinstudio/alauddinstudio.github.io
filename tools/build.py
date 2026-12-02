@@ -6,6 +6,7 @@ import hashlib
 import html
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "data" / "games.json").read_text(encoding="utf-8"))
@@ -46,8 +47,20 @@ CHROME_ICON = (
 )
 
 
-def play_url(g):
-    return "https://play.google.com/store/apps/details?id=" + g["pkg"]
+def play_url(g, campaign=None):
+    """The Play listing. The referrer shows in Play Console (Third-party referrals) which page sent the install."""
+    ref = f"utm_source%3Dalauddinstudio.com%26utm_medium%3Dwebsite%26utm_campaign%3D{campaign or g['slug']}"
+    return f"https://play.google.com/store/apps/details?id={g['pkg']}&referrer={ref}"
+
+
+def social_links(g):
+    return "".join(f'<a href="{url}" target="_blank" rel="noopener">{E(label)}</a>' for label, url in g.get("social", []))
+
+
+def faq_ld(pairs):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", " ", a)}}
+        for q, a in pairs]}
 
 
 def policy(g, page):
@@ -144,6 +157,9 @@ def build_home():
         <p>{E(g['tagline'])}</p>
         <span class="go">Explore →</span>
       </a>""")
+        if g["status"] == "live":
+            store = f'<a class="btn card-play" href="{play_url(g, "games")}" target="_blank" rel="noopener">{PLAY_ICON} Google Play</a>'
+            cards[-1] = f'      <div class="card-col">\n{cards[-1]}\n        {store}\n      </div>'
 
     collage = "".join(
         f'<img class="ci ci{i}" src="../assets/icons/{g["slug"]}.png" alt="{E(g["name"])}" width="256" height="256">'
@@ -318,15 +334,17 @@ def build_game(g):
         f'<div class="foot-links one"><div><b>{E(g["name"])}</b>'
         f'<a href="{policy(g, "privacy")}">Privacy Policy</a><a href="{policy(g, "support")}">Support</a></div></div>'
     )
+    about = "".join(f"<p>{E(x)}</p>" for x in g["about"])
+    faq = "".join(f'<details class="faq"><summary>{E(q)}</summary><p>{E(x)}</p></details>' for q, x in g["faq"])
     particles = json.dumps(g["particles"], ensure_ascii=False)
     style = f'\n  <style>:root {{ --c1: {g["color"]}; --c2: {g["color2"]}; }}</style>'
-    desc = g["tagline"] + (" Join the closed test on Google Play." if status == "testing" else "")
+    desc = g["description"] + (" Join the closed test on Google Play." if status == "testing" else "")
     style += ld({
         "@context": "https://schema.org", "@type": "VideoGame", "name": g["title"], "description": g["intro"],
         "url": BASE + slug + "/", "image": BASE + "assets/icons/" + slug + ".png", "applicationCategory": "Game",
         "operatingSystem": "Android, iOS", "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-    })
+    }) + ld(faq_ld(g["faq"]))
 
     page = f"""{head(g["title"], desc, BASE + "assets/icons/" + slug + ".png", BASE + slug + "/", "../", g["color"], style)}
 <body data-game="{slug}" data-status="{status}" data-particles='{particles}'>
@@ -347,6 +365,12 @@ def build_game(g):
     <section class="about" id="about">
       <div class="section-head reveal"><span class="eyebrow">What's inside</span><h2>A cozy little story</h2><p>{E(g['intro'])}</p></div>
       <div class="feats">{features}</div>
+      <div class="story reveal">{about}</div>
+    </section>
+
+    <section class="about" id="faq">
+      <div class="section-head reveal"><span class="eyebrow">Good to know</span><h2>Questions and answers</h2></div>
+      <div class="faqs">{faq}</div>
     </section>
 {tester}
     <section class="more">
@@ -398,7 +422,10 @@ def build_studio():
     )
     game_links = "".join(f'<a href="{g["slug"]}/">{E(g["name"])}</a>' for g in STUDIO_GAMES)
     app_links = "".join(f'<a href="{a["slug"]}/">{E(a["name"])}</a>' for a in STUDIO_APPS)
-    social = "".join(f'<a href="{url}" target="_blank" rel="noopener">{E(label)}</a>' for label, url in SITE["social"]["links"])
+    by_slug = {a["slug"]: a for a in APPS}
+    social = "".join(
+        f'<span class="social-row"><i>{E(by_slug[k]["name"])}</i>{social_links(by_slug[k])}</span>' for k in SITE["social"]["apps"]
+    )
     links = f"""<div class="foot-cols">
         <div><b>Apps</b>{app_links}</div>
         <div><b>Games</b>{game_links}</div>
@@ -466,6 +493,85 @@ def build_studio():
     print("built index.html")
 
 
+def load_guides(slug):
+    """content/<app>/<guide>.html: a JSON header between <!--  --> and then the article body."""
+    out = []
+    for f in sorted((ROOT / "content" / slug).glob("*.html")):
+        meta, body = f.read_text(encoding="utf-8").split("-->", 1)
+        g = json.loads(meta.replace("<!--", "", 1))
+        g.update(slug=f.stem, body=body.strip())
+        out.append(g)
+    return sorted(out, key=lambda g: g["order"])
+
+
+def guide_list(app_slug):
+    guides = load_guides(app_slug)
+    if not guides:
+        return ""
+    cards = "".join(f'<a href="{g["slug"]}/"><b>{E(g["h1"])}</b><span>{E(g["teaser"])}</span></a>' for g in guides)
+    return f"""
+
+    <section class="about" id="guides">
+      <div class="section-head reveal"><span class="eyebrow">Plant care</span><h2>Plant problem guides</h2></div>
+      <div class="guide-list">{cards}</div>
+    </section>"""
+
+
+def build_guides():
+    paths = []
+    for a in APPS:
+        guides = load_guides(a["slug"])
+        for g in guides:
+            path = f'{a["slug"]}/{g["slug"]}/'
+            url = BASE + path
+            prefix = "../../"
+            image = BASE + path + g["image"] if g.get("image") else BASE + a["slug"] + "/icon.png"
+            hero = ""
+            if g.get("image"):
+                hero = (f'<figure><img src="{g["image"]}" alt="{E(g["image_alt"])}" width="{g["image_size"][0]}" height="{g["image_size"][1]}">'
+                        f'<figcaption>{g["image_credit"]}</figcaption></figure>')
+            box = (f'<aside class="guide-cta"><img src="../icon.png" alt="" width="56" height="56"><div><b>Not sure what you are looking at?</b>'
+                   f'<p>Snap a photo in {E(a["name"])}. It names the plant, suggests the likely problem and gives treatment steps. Your first 2 scans are free.</p>'
+                   f'<a class="btn" href="{play_url(a, g["slug"])}" target="_blank" rel="noopener">{PLAY_ICON} Get {E(a["name"])} on Google Play</a></div></aside>')
+            faq = "".join(f'<details class="faq"><summary>{E(q)}</summary><p>{E(x)}</p></details>' for q, x in g["faq"])
+            sources = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(t)}</a></li>' for t, u in g["sources"])
+            others = "".join(f'<li><a href="../{o["slug"]}/">{E(o["h1"])}</a></li>' for o in guides if o is not g)
+            style = f"""
+  <style>:root {{ --c1: {a['color']}; --c2: {a['color2']}; --bg: {a['bg']}; }}</style>""" + ld({
+                "@context": "https://schema.org", "@type": "Article", "headline": g["h1"], "description": g["description"],
+                "image": image, "datePublished": g["date"], "dateModified": g["updated"], "mainEntityOfPage": url,
+                "author": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
+                "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
+            }) + ld(faq_ld(g["faq"]))
+            page = f"""{head(g["title"], g["description"], image, url, prefix, a["color"], style)}
+<body class="app-page">
+{backdrop()}
+  <div class="wrap">
+{topbar(prefix, f'<a href="../">{E(a["name"])}</a><a href="../#guides">All guides</a>', COMPANY, studio_mark(prefix))}
+    <article class="guide">
+      <h1>{E(g["h1"])}</h1>
+      <p class="updated">Updated {g["updated_text"]}</p>
+      <p class="answer">{g["answer"]}</p>
+      {hero}
+      {g["body"]}
+      {box}
+      <h2>Questions and answers</h2>
+      <div class="faqs">{faq}</div>
+      <h2>Sources</h2>
+      <ul>{sources}</ul>
+      <h2>More plant guides</h2>
+      <ul>{others}</ul>
+    </article>
+  </div>
+{footer(prefix, "", COMPANY, studio_mark(prefix), "Little ideas, a touch of magic.")}"""
+            out = ROOT / path / "index.html"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(page, encoding="utf-8", newline="\n")
+            print("built", out.relative_to(ROOT))
+            paths.append(path)
+    return paths
+
+
 def build_app_page(a):
     """An app's page, in the same style as a game page. It is also the Support URL in the stores, so the help stays on it."""
     slug = a["slug"]
@@ -512,6 +618,8 @@ def build_app_page(a):
         f'<div class="foot-links one"><div><b>{E(a["name"])}</b><a href="privacy.html">Privacy Policy</a><a href="#help">Support</a>'
         '<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a></div></div>'
     )
+    follow = f'\n      <p class="follow"><span>Follow:</span>{social_links(a)}</p>' if a.get("social") else ""
+    guides = guide_list(slug)
     made = f'<p class="made">Made with care by {COMPANY}</p>'
     if a.get("credit"):
         made += f'<p class="credit">{E(a["credit"])}</p>'
@@ -522,9 +630,9 @@ def build_app_page(a):
         "@context": "https://schema.org", "@type": "MobileApplication", "name": a["title"], "description": a["description"],
         "url": url, "image": url + "icon.png", "applicationCategory": a["category"], "operatingSystem": "Android, iOS",
         "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
-    })
+    }) + ld(faq_ld(a["faq"]))
 
-    page = f"""{head(a["title"], a["description"], url + "icon.png", url, prefix, a["color"], style)}
+    page = f"""{head(a.get("seo_title", a["title"]), a["description"], url + "icon.png", url, prefix, a["color"], style)}
 <body class="app-page" data-particles='{particles}'>
 {backdrop()}
   <div class="wrap">
@@ -561,8 +669,8 @@ def build_app_page(a):
       <span class="why-ic big">💌</span>
       <h2>Contact us</h2>
       <p>Questions, bugs or ideas? We usually reply within 2 days.</p>
-      <a class="btn" href="mailto:{SITE['email']}?subject={E(a['name'])}">Email us</a>
-    </section>
+      <a class="btn" href="mailto:{SITE['email']}?subject={E(a['name'])}">Email us</a>{follow}
+    </section>{guides}
 
     <section class="more">
       <div class="section-head reveal"><span class="eyebrow">More from {COMPANY}</span><h2>Keep exploring</h2></div>
@@ -582,4 +690,5 @@ for game in GAMES:
 build_studio()
 for app in APPS:
     build_app_page(app)
-write_seo_files(ROOT, BASE, ["", "games/"] + [g["slug"] + "/" for g in GAMES + APPS])
+guide_paths = build_guides()
+write_seo_files(ROOT, BASE, ["", "games/"] + [g["slug"] + "/" for g in GAMES + APPS] + guide_paths)

@@ -21,8 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://alauddinstudio.com"
 E = html.escape
 SURAHS = json.loads((ROOT / "data" / "surahs.json").read_text(encoding="utf-8"))
-ZAYTUN_PLAY = "https://play.google.com/store/apps/details?id=com.alauddin.zaytun"
-ALIF_PLAY = "https://play.google.com/store/apps/details?id=com.alauddin.alifgarden"
+ZAYTUN_PLAY = "https://play.google.com/store/apps/details?id=com.alauddin.zaytun&referrer=utm_source%3Dalauddinstudio.com%26utm_medium%3Dwebsite%26utm_campaign%3Dzaytun-memorize"
+ALIF_PLAY = "https://play.google.com/store/apps/details?id=com.alauddin.alifgarden&referrer=utm_source%3Dalauddinstudio.com%26utm_medium%3Dwebsite%26utm_campaign%3Dalif-qaida"
 POPULAR = [67, 36, 18, 55, 56, 1, 112, 2]
 
 PLAY_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" '

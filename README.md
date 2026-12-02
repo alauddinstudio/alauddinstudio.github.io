@@ -8,7 +8,9 @@ The whole Alauddin Studio website lives in this one repo. When you push here, Gi
 2. **Don't hand-edit the game and app pages.** To change their text, edit `data/games.json`, then run:
    ```
    python3 tools/build.py
+   python3 tools/seo_pages.py
    ```
+   Run both: `build.py` rewrites `sitemap.xml`, and `seo_pages.py` adds the Quran and Qaida pages back to it.
 3. **Never change a page's address.** These addresses are set in Play Console, AdMob and the game code.
 
 ## What each file does
@@ -16,6 +18,7 @@ The whole Alauddin Studio website lives in this one repo. When you push here, Gi
 | File or folder | What it is | Edit by hand? |
 |---|---|---|
 | `data/games.json` | Text, status and colors for every game and app. The games read it at launch to show the "More cozy games" list | Yes, every change starts here |
+| `content/leafcure/*.html` | Plant guides: a JSON header, then the article. `build.py` makes `leafcure/<file name>/` from each | Yes. Never rename a published file, the name is its address |
 | `tools/build.py` | Builds all pages from `games.json` | Only to change the design |
 | `index.html`, `games/`, `honeybee/`, `bakery/`, `flower/`, `petsalon/`, `sheep/`, `wooltree/`, `leafcure/index.html`, `paincast/index.html`, `kinring/index.html`, `robots.txt`, `sitemap.xml` | Pages made by the build | No, the next build overwrites them |
 | `honey-bee/`, `cozy-bakery/`, `flower-shop/`, `pet-salon/`, `sheep-merge/`, and the root `privacy.html` and `support.html` (Wool Tree) | Game Privacy and Support pages. Each folder's `index.html` just sends visitors to `support.html`, because the games link to addresses like `alauddinstudio.com/pet-salon` | Yes, hand-written |
