@@ -14,20 +14,11 @@
       "wooltree"
     ],
     "social": {
-      "title": "Follow Leafcure",
-      "links": [
-        [
-          "TikTok",
-          "https://www.tiktok.com/@leafcureapp"
-        ],
-        [
-          "Instagram",
-          "https://www.instagram.com/leafcureapp/"
-        ],
-        [
-          "YouTube",
-          "https://www.youtube.com/@leafcureapp"
-        ]
+      "title": "Follow us",
+      "apps": [
+        "leafcure",
+        "zaytun",
+        "paincast"
       ]
     },
     "apps_first": [
@@ -78,7 +69,26 @@
         "🌼",
         "🍯"
       ],
-      "video": true
+      "video": true,
+      "description": "Honey Bee Idle is a cozy bee farm game: collect honeycomb, make honey and candles, and grow your meadow. Plays offline.",
+      "about": [
+        "Honey Bee Idle is an idle farm game about beekeeping. Bees fly in from the flowers and fill a jar by each hive. You walk Honey the bear cub over, load the comb into a wooden cart and turn ten comb into a jar of honey to sell at the market.",
+        "Coins buy more hives, wildflower and lavender fields, and new workshops. The Wax Press, Candle Workshop and Gift Shop turn the same comb into goods that are worth more, while the farm grows over five levels from a flower meadow to the Honey Manor."
+      ],
+      "faq": [
+        [
+          "Is there anything to do while I am away?",
+          "Yes. The jars keep filling and the workshops finish their work, and you can nap at home to earn coins while you rest."
+        ],
+        [
+          "What are the rare bees?",
+          "Bumble, Golden, Rose, Rainbow and the Queen Bee. Rare bees are optional in-app purchases and each one is faster than the last."
+        ],
+        [
+          "Does Honey Bee Idle work offline?",
+          "Yes. Your progress is saved on your phone and the game plays without internet. Ads and purchases need a connection."
+        ]
+      ]
     },
     {
       "slug": "bakery",
@@ -119,7 +129,26 @@
         "🍰",
         "🍂"
       ],
-      "video": true
+      "video": true,
+      "description": "Cozy Bakery Idle is a relaxing bakery tycoon game: gather wheat, bake bread and cakes, and serve animal customers. Plays offline.",
+      "about": [
+        "Cozy Bakery Idle is an idle bakery game set on a little autumn island. Hamsters carry wheat from the fields to a sack. Biscuit the cat wheels it to the bread oven, then stocks the shelf of your shop, where rabbits, hedgehogs, foxes and owls cross the bridge to buy what they ordered.",
+        "As the shop grows you add a Flour Mill, a Cake Oven and an Icing Table, so plain wheat becomes cakes and decorated cakes. Five levels take you from a wheat field to the Golden Pumpkin Manor."
+      ],
+      "faq": [
+        [
+          "Do customers get angry if I am slow?",
+          "No. Each customer shows what they would like in a little bubble, and nobody ever leaves angry."
+        ],
+        [
+          "Does the shop earn while the game is closed?",
+          "Yes. Sacks fill, ovens bake and the shelf sells while you are away."
+        ],
+        [
+          "Can I play Cozy Bakery Idle without internet?",
+          "Yes. Your bakery is saved on your phone. Ads and purchases need a connection."
+        ]
+      ]
     },
     {
       "slug": "flower",
@@ -160,7 +189,26 @@
         "🌸",
         "🌼"
       ],
-      "video": true
+      "video": true,
+      "description": "Flower Shop Idle is a cozy flower garden game: grow blooms, tie bouquets and welcome animal customers. Coming soon.",
+      "about": [
+        "Flower Shop Idle is an idle garden and shop game in soft 3D. You help Poppy the bunny grow daisies, tulips, roses, lavender and lilies, pick them, and tie bunches, bouquets, baskets and wreaths for the animals who walk up the garden road.",
+        "The garden opens up area by area: a glass Greenhouse, Grandma Rose's own shop and a Wedding Studio with big orders. Light rain helps the beds grow, and frog helpers tie bunches for you."
+      ],
+      "faq": [
+        [
+          "When can I play Flower Shop Idle?",
+          "It is not on the store yet. This page will show the download button as soon as it is."
+        ],
+        [
+          "Who helps in the garden?",
+          "Frog helpers in straw hats. You hire them with the coins you earn, and they keep working while you are away."
+        ],
+        [
+          "Will it work offline?",
+          "Yes. The game is made to play without internet. Ads and purchases need a connection."
+        ]
+      ]
     },
     {
       "slug": "petsalon",
@@ -201,7 +249,26 @@
         "🐾",
         "🎀"
       ],
-      "video": true
+      "video": true,
+      "description": "Pet Salon Idle is a cozy pet grooming game: wash, dry, trim and dress up puppies, kittens and bunnies. Plays offline.",
+      "about": [
+        "Pet Salon Idle is an idle pet grooming game. Auntie Clover's salon has been closed for years, and you help Mochi the corgi open it again. Pets wait to be washed in the tub, blown dry and trimmed, then leave with a bow, a knit hat or a warm scarf.",
+        "Coins open new rooms such as the Trim Corner, the Style Studio and the Spa Garden. Better stations work faster and pay more, and helper bunnies bring the pets to you."
+      ],
+      "faq": [
+        [
+          "Which pets visit the salon?",
+          "Puppies, kittens, bunnies, pugs, poodles, fox kits and more. Some rich pets arrive in tiny gold crowns and pay extra."
+        ],
+        [
+          "What do helper bunnies do?",
+          "They bring pets to the stations by themselves, and take a nap when they are tired."
+        ],
+        [
+          "Does Pet Salon Idle need internet?",
+          "No, you can play offline. Ads and purchases need a connection."
+        ]
+      ]
     },
     {
       "slug": "sheep",
@@ -242,7 +309,26 @@
         "🧶",
         "🐑"
       ],
-      "video": true
+      "video": true,
+      "description": "Sheep Merge is a relaxing merge game: grow fluffy sheep, knit warm clothes and mend a snowy village. Plays offline.",
+      "about": [
+        "Sheep Merge is a cozy merge puzzle set in a snowed-in village. Tap the Sheep Pen for lambs and drag two of the same together to grow them, all the way to the Golden Sheep. Grown sheep give wool, and wool merges into yarn.",
+        "Villagers ask for mittens, scarves, sweaters and quilts, and later cocoa and cookies. Their coins and stars let you paint the barn, light the lanterns and put the star back on the big tree."
+      ],
+      "faq": [
+        [
+          "How do I merge?",
+          "Drag one item onto another of the same kind. The two become one item of the next level."
+        ],
+        [
+          "Are there timers on orders?",
+          "No. Villagers wait as long as you need."
+        ],
+        [
+          "Can I play Sheep Merge offline?",
+          "Yes. Your board is saved on your phone. Ads and purchases need a connection."
+        ]
+      ]
     },
     {
       "slug": "wooltree",
@@ -283,7 +369,26 @@
         "❄️",
         "✨"
       ],
-      "video": true
+      "video": true,
+      "description": "Wool Tree Idle is a winter wool farm game: raise silkworms, spin yarn, knit sweaters and grow your farm. Plays offline.",
+      "about": [
+        "Wool Tree Idle is an idle factory game on a snowy farm. You play a little lamb who grows magical mulberry trees. Silkworms carry wool from the trees into jars, and you collect it and turn it into sweaters at the Winter Goods shop.",
+        "The Spinning Wheel, the Loom and the Tailor Shop add longer chains: wool becomes yarn, fabric and clothes, and every step sells for more. You rebuild the shop, the showroom and your own hut along the way."
+      ],
+      "faq": [
+        [
+          "Can I dress up the lamb?",
+          "Yes. There are scarves, a knit beanie, a pink bow and a golden crown, and you can try a look on before you choose it."
+        ],
+        [
+          "What happens while I am away?",
+          "The silkworms keep working, and sleeping in the hut earns extra coins."
+        ],
+        [
+          "Does Wool Tree Idle work without internet?",
+          "Yes. Your farm is saved on your phone. Ads and purchases need a connection."
+        ]
+      ]
     },
     {
       "slug": "caravan",
@@ -324,7 +429,26 @@
         "🗺️",
         "🌅"
       ],
-      "video": false
+      "video": false,
+      "description": "Tiny Caravan is a cozy GPS road trip game for passengers: collect town stamps, fish in real rivers and cook in traffic jams.",
+      "about": [
+        "Tiny Caravan is a location game for passengers in a car, bus or train. Tap Start ride and your little food caravan follows your real trip. New areas pay coins, new districts and states give stamps, town markets sell local food, and rivers are places to fish.",
+        "You do not need to watch the screen. Put the phone away and open it now and then. When the ride ends you get a trip card with your route, distance and best catch, plus a short trip video you can share."
+      ],
+      "faq": [
+        [
+          "Can I play while driving?",
+          "No. Tiny Caravan is for passengers only."
+        ],
+        [
+          "Why does it ask for my location?",
+          "Your real trip moves the caravan. Location is used only during a ride you start, and your route stays on your phone."
+        ],
+        [
+          "Does it work without internet?",
+          "Yes. Maps, towns and rivers are inside the app. Reward videos and purchases need internet."
+        ]
+      ]
     }
   ],
   "apps": [
@@ -431,7 +555,22 @@
           "Delete a scan from History, or delete the app to remove everything. We do not keep an account for you."
         ]
       ],
-      "shots": 12
+      "shots": 12,
+      "social": [
+        [
+          "TikTok",
+          "https://www.tiktok.com/@leafcureapp"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/leafcureapp/"
+        ],
+        [
+          "YouTube",
+          "https://www.youtube.com/@leafcureapp"
+        ]
+      ],
+      "seo_title": "Leafcure: Plant Disease Identifier and Plant Doctor"
     },
     {
       "slug": "paincast",
@@ -537,7 +676,17 @@
           "Paincast → Settings → Delete all my data, or delete the app. Your diary is only on your phone; we have no account for you."
         ]
       ],
-      "shots": 10
+      "shots": 10,
+      "social": [
+        [
+          "YouTube",
+          "https://www.youtube.com/@paincastapp"
+        ],
+        [
+          "Facebook",
+          "https://www.facebook.com/profile.php?id=61597210765399"
+        ]
+      ]
     },
     {
       "slug": "kinring",
@@ -749,7 +898,17 @@
       ],
       "shots": 6,
       "dark_shots": false,
-      "test_link": "https://play.google.com/apps/internaltest/4701309421091035579"
+      "test_link": "https://play.google.com/apps/internaltest/4701309421091035579",
+      "social": [
+        [
+          "YouTube",
+          "https://www.youtube.com/@zaytunapp"
+        ],
+        [
+          "Facebook",
+          "https://www.facebook.com/profile.php?id=61597220095664"
+        ]
+      ]
     },
     {
       "slug": "alif-garden",
@@ -856,7 +1015,17 @@
       ],
       "shots": 6,
       "dark_shots": false,
-      "test_link": "https://play.google.com/apps/internaltest/4701606770896538929"
+      "test_link": "https://play.google.com/apps/internaltest/4701606770896538929",
+      "social": [
+        [
+          "YouTube",
+          "https://www.youtube.com/@zaytunapp"
+        ],
+        [
+          "Facebook",
+          "https://www.facebook.com/profile.php?id=61597220095664"
+        ]
+      ]
     }
   ]
 }
