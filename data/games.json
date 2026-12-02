@@ -155,7 +155,7 @@
       "name": "Flower Shop Idle",
       "title": "Flower Shop Idle: Cozy Bloom",
       "pkg": "com.alauddin.flowershop",
-      "status": "soon",
+      "status": "live",
       "tagline": "Grow, arrange and sell flowers in Grandma Rose's garden.",
       "intro": "Help Poppy the bunny bring Grandma Rose's old flower shop back to life. Grow the blooms, tie them into bouquets and welcome the sweetest customers up the garden road.",
       "features": [
@@ -190,23 +190,23 @@
         "🌼"
       ],
       "video": true,
-      "description": "Flower Shop Idle is a cozy flower garden game: grow blooms, tie bouquets and welcome animal customers. Coming soon.",
+      "description": "Flower Shop Idle is a cozy flower garden game: grow blooms, tie bouquets and welcome animal customers. Plays offline.",
       "about": [
         "Flower Shop Idle is an idle garden and shop game in soft 3D. You help Poppy the bunny grow daisies, tulips, roses, lavender and lilies, pick them, and tie bunches, bouquets, baskets and wreaths for the animals who walk up the garden road.",
         "The garden opens up area by area: a glass Greenhouse, Grandma Rose's own shop and a Wedding Studio with big orders. Light rain helps the beds grow, and frog helpers tie bunches for you."
       ],
       "faq": [
         [
-          "When can I play Flower Shop Idle?",
-          "It is not on the store yet. This page will show the download button as soon as it is."
+          "Where can I get Flower Shop Idle?",
+          "It is free on Google Play, with optional ads and in-app purchases. The iPhone version is not out yet."
         ],
         [
           "Who helps in the garden?",
           "Frog helpers in straw hats. You hire them with the coins you earn, and they keep working while you are away."
         ],
         [
-          "Will it work offline?",
-          "Yes. The game is made to play without internet. Ads and purchases need a connection."
+          "Does Flower Shop Idle work offline?",
+          "Yes. Your garden is saved on your phone. Ads and purchases need a connection."
         ]
       ]
     },
