@@ -232,14 +232,25 @@ class Series:
         half = abs(total) / 12 / 2
         sign = (total > 0) - (total < 0)
 
-        def moving(k):
-            return (v[k] - v[k - 1]) * sign >= half
+        def moving(k, rate=None):
+            return (v[k] - v[k - 1]) * sign >= (half if rate is None else rate)
 
         a, b = end - 12, end
         while a + 1 < b and not moving(a + 1):
             a += 1
         while b - 1 > a and not moving(b):
             b -= 1
+        # Still changing as fast as the average past the 12 h (a fall of a
+        # day or more): the hours go on as long as it does (pressure.dart
+        # changeWindow, 2026-12-03).
+        if total != 0:
+            full = abs(total) / 12
+            if a == end - 12:
+                while a > 0 and moving(a, full):
+                    a -= 1
+            if b == end:
+                while b + 1 < len(v) and moving(b + 1, full):
+                    b += 1
         return self.time_at(a), self.time_at(b)
 
     def events(self, after):
