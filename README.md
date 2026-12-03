@@ -12,6 +12,7 @@ The whole Alauddin Studio website lives in this one repo. When you push here, Gi
    ```
    Run both: `build.py` rewrites `sitemap.xml`, and `seo_pages.py` adds the Quran and Qaida pages back to it.
 3. **Never change a page's address.** These addresses are set in Play Console, AdMob and the game code.
+4. **Run `git pull` before you start.** A GitHub Action commits the Paincast city pages every day (09:17 UTC), so your copy falls behind.
 
 ## What each file does
 
@@ -20,6 +21,9 @@ The whole Alauddin Studio website lives in this one repo. When you push here, Gi
 | `data/games.json` | Text, status and colors for every game and app. The games read it at launch to show the "More cozy games" list | Yes, every change starts here |
 | `content/leafcure/*.html` | Plant guides: a JSON header, then the article. `build.py` makes `leafcure/<file name>/` from each | Yes. Never rename a published file, the name is its address |
 | `tools/build.py` | Builds all pages from `games.json` | Only to change the design |
+| `data/paincast_cities.json` | The 50 cities for the Paincast pressure pages (name, place, time zone) | Yes. Never change a published `slug`, it is the page address |
+| `tools/city_pages.py` | Builds `paincast/<city>/` and `paincast/pressure/` from the MET Norway forecast. Run `python3 tools/build.py` after adding a city, so the sitemap gets it | Only to change the design or the pressure logic (it copies the Paincast app's logic) |
+| `paincast/<city>/`, `paincast/pressure/` | City pressure pages, rebuilt daily by `.github/workflows/paincast-cities.yml` | No, the daily build overwrites them |
 | `index.html`, `games/`, `honeybee/`, `bakery/`, `flower/`, `petsalon/`, `sheep/`, `wooltree/`, `leafcure/index.html`, `paincast/index.html`, `kinring/index.html`, `robots.txt`, `sitemap.xml` | Pages made by the build | No, the next build overwrites them |
 | `honey-bee/`, `cozy-bakery/`, `flower-shop/`, `pet-salon/`, `sheep-merge/`, and the root `privacy.html` and `support.html` (Wool Tree) | Game Privacy and Support pages. Each folder's `index.html` just sends visitors to `support.html`, because the games link to addresses like `alauddinstudio.com/pet-salon` | Yes, hand-written |
 | `leafcure/privacy.html`, `paincast/privacy.html`, `kinring/privacy.html` | App Privacy pages | Yes, hand-written |

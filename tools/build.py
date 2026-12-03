@@ -517,6 +517,34 @@ def guide_list(app_slug):
     </section>"""
 
 
+def load_cities(slug):
+    """data/<app>_cities.json: the cities with a daily pressure page (Paincast). tools/city_pages.py writes the pages."""
+    f = ROOT / "data" / f"{slug}_cities.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+
+
+def city_paths():
+    return [p for a in APPS for p in ([f'{a["slug"]}/pressure/'] if load_cities(a["slug"]) else [])
+            + [f'{a["slug"]}/{c["slug"]}/' for c in load_cities(a["slug"])]]
+
+
+def city_list(app_slug):
+    cities = load_cities(app_slug)
+    if not cities:
+        return ""
+    countries = {"US": "USA", "GB": "UK", "CA": "Canada", "AU": "Australia"}
+    featured = ["new-york", "chicago", "boston", "london", "manchester", "toronto", "sydney"]
+    picks = [c for c in cities if c["slug"] in featured] or cities[:7]
+    cards = "".join(f'<a href="{c["slug"]}/"><b>{E(c["name"])}</b><span>{E(c["region"])}, {countries.get(c["country"], c["country"])}</span></a>' for c in picks)
+    cards += f'<a href="pressure/"><b>All {len(cities)} cities</b><span>USA, UK, Canada, Australia</span></a>'
+    return f"""
+
+    <section class="about" id="cities">
+      <div class="section-head reveal"><span class="eyebrow">Free forecast</span><h2>Pressure forecast by city</h2><p>The next 9 days of air pressure, updated every morning.</p></div>
+      <div class="guide-list">{cards}</div>
+    </section>"""
+
+
 def build_guides():
     paths = []
     for a in APPS:
@@ -619,7 +647,7 @@ def build_app_page(a):
         '<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use</a></div></div>'
     )
     follow = f'\n      <p class="follow"><span>Follow:</span>{social_links(a)}</p>' if a.get("social") else ""
-    guides = guide_list(slug)
+    guides = guide_list(slug) + city_list(slug)
     made = f'<p class="made">Made with care by {COMPANY}</p>'
     if a.get("credit"):
         made += f'<p class="credit">{E(a["credit"])}</p>'
@@ -691,4 +719,4 @@ build_studio()
 for app in APPS:
     build_app_page(app)
 guide_paths = build_guides()
-write_seo_files(ROOT, BASE, ["", "games/"] + [g["slug"] + "/" for g in GAMES + APPS] + guide_paths)
+write_seo_files(ROOT, BASE, ["", "games/"] + [g["slug"] + "/" for g in GAMES + APPS] + guide_paths + city_paths())
