@@ -2,6 +2,7 @@
 
 Run after any change to data/games.json:  python tools/build.py
 """
+import datetime
 import hashlib
 import html
 import json
@@ -22,7 +23,8 @@ STUDIO_GAMES = sorted(GAMES, key=lambda g: SITE["studio_first"].index(g["slug"])
 STUDIO_APPS = sorted(APPS, key=lambda a: SITE.get("apps_first", []).index(a["slug"]) if a["slug"] in SITE.get("apps_first", []) else len(APPS))
 E = html.escape
 # Changes whenever the CSS/JS changes, so browsers never mix a new page with an old cached file.
-VER = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("style.css", "app.js"))).hexdigest()[:8]
+# Line endings are made LF first, so a Windows checkout (CRLF) gives the same hash as the server.
+VER = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes().replace(b"\r\n", b"\n") for f in ("style.css", "app.js"))).hexdigest()[:8]
 
 STATUS = {
     "live": ("Live", "live"),
@@ -493,12 +495,33 @@ def build_studio():
     print("built index.html")
 
 
+# The words around each app's guides. The call-to-action box must only say what the app really does.
+GUIDE_TEXT = {
+    "leafcure": {
+        "eyebrow": "Plant care", "list": "Plant problem guides", "more": "More plant guides",
+        "cta_title": "Not sure what you are looking at?",
+        "cta": "Snap a photo in Leafcure. It names the plant, suggests the likely problem and gives treatment steps. Your first 2 scans are free.",
+    },
+    "zaytun": {
+        "eyebrow": "Hifz help", "list": "Hifz guides", "more": "More hifz guides",
+        "cta_title": "Let Zaytun plan it for you",
+        "cta": "Zaytun plans your Sabaq, Sabqi and Manzil every day and reminds you. Loop and slow down each ayah, hide words to test yourself, and record your recitation. Offline, no ads, with a 7-day free trial of Premium.",
+    },
+}
+
+
 def load_guides(slug):
-    """content/<app>/<guide>.html: a JSON header between <!--  --> and then the article body."""
+    """content/<app>/<guide>.html: a JSON header between <!--  --> and then the article body.
+
+    A guide whose "date" is still in the future is left out. The daily workflow runs this build,
+    so it goes live by itself on that day (a few pages a week, never a big batch)."""
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     out = []
     for f in sorted((ROOT / "content" / slug).glob("*.html")):
         meta, body = f.read_text(encoding="utf-8").split("-->", 1)
         g = json.loads(meta.replace("<!--", "", 1))
+        if g["date"] > today:
+            continue
         g.update(slug=f.stem, body=body.strip())
         out.append(g)
     return sorted(out, key=lambda g: g["order"])
@@ -512,7 +535,7 @@ def guide_list(app_slug):
     return f"""
 
     <section class="about" id="guides">
-      <div class="section-head reveal"><span class="eyebrow">Plant care</span><h2>Plant problem guides</h2></div>
+      <div class="section-head reveal"><span class="eyebrow">{GUIDE_TEXT[app_slug]["eyebrow"]}</span><h2>{GUIDE_TEXT[app_slug]["list"]}</h2></div>
       <div class="guide-list">{cards}</div>
     </section>"""
 
@@ -558,8 +581,9 @@ def build_guides():
             if g.get("image"):
                 hero = (f'<figure><img src="{g["image"]}" alt="{E(g["image_alt"])}" width="{g["image_size"][0]}" height="{g["image_size"][1]}">'
                         f'<figcaption>{g["image_credit"]}</figcaption></figure>')
-            box = (f'<aside class="guide-cta"><img src="../icon.png" alt="" width="56" height="56"><div><b>Not sure what you are looking at?</b>'
-                   f'<p>Snap a photo in {E(a["name"])}. It names the plant, suggests the likely problem and gives treatment steps. Your first 2 scans are free.</p>'
+            words = GUIDE_TEXT[a["slug"]]
+            box = (f'<aside class="guide-cta"><img src="../icon.png" alt="" width="56" height="56"><div><b>{E(words["cta_title"])}</b>'
+                   f'<p>{E(words["cta"])}</p>'
                    f'<a class="btn" href="{play_url(a, g["slug"])}" target="_blank" rel="noopener">{PLAY_ICON} Get {E(a["name"])} on Google Play</a></div></aside>')
             faq = "".join(f'<details class="faq"><summary>{E(q)}</summary><p>{E(x)}</p></details>' for q, x in g["faq"])
             sources = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(t)}</a></li>' for t, u in g["sources"])
@@ -587,8 +611,7 @@ def build_guides():
       <div class="faqs">{faq}</div>
       <h2>Sources</h2>
       <ul>{sources}</ul>
-      <h2>More plant guides</h2>
-      <ul>{others}</ul>
+      {f'<h2>{words["more"]}</h2>{chr(10)}      <ul>{others}</ul>' if others else ""}
     </article>
   </div>
 {footer(prefix, "", COMPANY, studio_mark(prefix), "Little ideas, a touch of magic.")}"""

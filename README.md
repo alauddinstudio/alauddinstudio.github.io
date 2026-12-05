@@ -19,7 +19,7 @@ The whole Alauddin Studio website lives in this one repo. When you push here, Gi
 | File or folder | What it is | Edit by hand? |
 |---|---|---|
 | `data/games.json` | Text, status and colors for every game and app. The games read it at launch to show the "More cozy games" list | Yes, every change starts here |
-| `content/leafcure/*.html` | Plant guides: a JSON header, then the article. `build.py` makes `leafcure/<file name>/` from each | Yes. Never rename a published file, the name is its address |
+| `content/<app>/*.html` (`leafcure`, `zaytun`) | Guides: a JSON header, then the article. `build.py` makes `<app>/<file name>/` from each. A guide whose `date` is in the future stays hidden; the daily workflow builds the site, so it goes live by itself on that day. The words around each app's guides are in `GUIDE_TEXT` in `build.py` | Yes. Never rename a published file, the name is its address |
 | `tools/build.py` | Builds all pages from `games.json` | Only to change the design |
 | `data/paincast_cities.json` | The 50 cities for the Paincast pressure pages (name, place, time zone) | Yes. Never change a published `slug`, it is the page address |
 | `tools/city_pages.py` | Builds `paincast/<city>/` and `paincast/pressure/` from the MET Norway forecast. Run `python3 tools/build.py` after adding a city, so the sitemap gets it | Only to change the design or the pressure logic (it copies the Paincast app's logic) |

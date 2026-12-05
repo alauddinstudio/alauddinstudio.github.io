@@ -26,17 +26,24 @@ jobs:
       - name: Build city pages
         run: python3 tools/city_pages.py
 
+      # Guides in content/ with a future "date" stay hidden until that day,
+      # so this daily build is what puts them live, a few a week.
+      - name: Build site (scheduled guides)
+        run: |
+          python3 tools/build.py
+          python3 tools/seo_pages.py
+
       - name: Commit and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -A paincast
+          git add -A
           if git diff --cached --quiet; then
             echo "No change"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Paincast city pages: $(date -u +%Y-%m-%d)"
+          git commit -m "Daily build (city pages, scheduled guides): $(date -u +%Y-%m-%d)"
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds"
