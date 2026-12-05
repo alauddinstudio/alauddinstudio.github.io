@@ -37,6 +37,7 @@ CITIES = [c for c in ALL_CITIES if c.get("from", "") <= datetime.now(timezone.ut
 HISTORY = ROOT / "data" / "paincast_history"
 HISTORY_DAYS = 7
 SITE = "https://alauddinstudio.com/"
+NWS = "https://api.weather.gov/"
 MET = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat:.2f}&lon={lon:.2f}"
 # MET's terms: name the client and give a contact.
 AGENT = "alauddinstudio.com Paincast city pages (+https://alauddinstudio.com/paincast/pressure/; hello@alauddinstudio.com)"
@@ -465,16 +466,74 @@ def update_history(city, a, now, save=True):
     return [(datetime.strptime(k, "%Y-%m-%dT%H").replace(tzinfo=UTC), v) for k, v in h.items() if start <= k < end]
 
 
-def past_summary(city, a, past, now):
-    """None until there are at least 12 past hours."""
+# US cities: real readings from the National Weather Service instead. Its
+# observations API keeps the last 7 days for each station. barometricPressure
+# there is the station's altimeter setting: pressure at the station brought to
+# sea level with a standard atmosphere, so it sits on the same scale as the
+# rest of the page and the day's heat doesn't fake a change.
+
+def nws_get(path):
+    req = urllib.request.Request(path if path.startswith("http") else NWS + path,
+                                 headers={"User-Agent": AGENT, "Accept": "application/geo+json"})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        return json.load(res)
+
+
+def nws_station(city):
+    """(id, name): the city's own "nws" entry, else the first station NWS lists for the point."""
+    if city.get("nws"):
+        return city["nws"], city.get("nws_name", city["nws"])
+    pt = nws_get(f'points/{city["lat"]:.4f},{city["lon"]:.4f}')
+    st = nws_get(pt["properties"]["observationStations"])["features"][0]["properties"]
+    return st["stationIdentifier"], st["name"]
+
+
+def nws_past(city, now):
+    """The last 7 days of station readings as [(utc hour, hPa)], one per hour (the hour's last reading)."""
+    sid, name = nws_station(city)
+    start = (now - timedelta(days=HISTORY_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    by_hour, feats = {}, []
+    url = f"stations/{sid}/observations?start={start}"
+    for _ in range(6):  # NWS pages 500 readings; busy stations need two or three pages for 7 days
+        page = nws_get(url)
+        feats += page["features"]
+        url = (page.get("pagination") or {}).get("next")
+        if not url or not page["features"] or page["features"][-1]["properties"]["timestamp"] < start:
+            break
+    for f in feats:
+        p = f["properties"]
+        v = (p.get("barometricPressure") or {}).get("value")
+        if v is None:
+            continue
+        t = datetime.fromisoformat(p["timestamp"]).astimezone(UTC)
+        if t > now or t < now - timedelta(days=HISTORY_DAYS):
+            continue
+        h = floor_hour(t)
+        if h not in by_hour or t > by_hour[h][0]:
+            by_hour[h] = (t, v / 100)
+    past = [(h, round(v, 2)) for h, (_, v) in sorted(by_hour.items())]
+    return past, {"id": sid, "name": name}
+
+
+def past_summary(city, a, past, now, station=None):
+    """None until there are at least 12 past hours. With a station the hours are its readings
+    and "now" is its latest one; else they are saved forecast hours and "now" is the forecast's."""
     if len(past) < 12:
         return None
-    hours = (floor_hour(now) - past[0][0]).total_seconds() / 3600
-    by_t = dict(past)
-    ago = by_t.get(floor_hour(now) - timedelta(hours=24))
-    vals = [v for _, v in past] + [a["now_hpa"]]
+    if station:
+        latest = past[-1]
+        pts = past
+        if floor_hour(now) - latest[0] > timedelta(hours=3):
+            return None  # the station has gone quiet
+    else:
+        latest = (floor_hour(now), a["now_hpa"])
+        pts = past + [latest]
+    hours = (latest[0] - pts[0][0]).total_seconds() / 3600
+    by_t = dict(pts)
+    ago = by_t.get(latest[0] - timedelta(hours=24))
+    vals = [v for _, v in pts]
     return {"hours": hours, "days": max(1, round(hours / 24)), "ago24": ago, "low": min(vals), "high": max(vals),
-            "points": past + [(floor_hour(now), a["now_hpa"])]}
+            "points": pts, "latest": latest[1], "station": station}
 
 
 def history_chart(city, a, p):
@@ -522,7 +581,7 @@ def history_chart(city, a, p):
     parts.append(f'<path d="{line}" fill="none" stroke="#8B80D9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>')
     parts.append(f'<circle cx="{x(t1):.1f}" cy="{y(vals[-1]):.1f}" r="4.5" fill="#4B4A9E"/>')
     title = f"Barometric pressure in {full_name(city)} over the last {p['days']} days, {label}"
-    desc = f"{range_text(city, p['low'], p['high'])}. The dot is now."
+    desc = f"{range_text(city, p['low'], p['high'])}. The dot is {'the latest reading' if p['station'] else 'now'}."
     return (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="ht hd" '
             f'font-family="Nunito, system-ui, sans-serif" font-size="12" fill="#6B6182">'
             f'<title id="ht">{E(title)}</title><desc id="hd">{E(desc)}</desc>' + "".join(parts) + "</svg>")
@@ -536,13 +595,20 @@ def past_section(city, a, p):
     span = "24 hours" if n <= 1 else f"{n} days"
     lines = []
     if p["ago24"] is not None:
-        ch = a["now_hpa"] - p["ago24"]
-        lines.append(f"<p>24 hours ago: <b>{E(both(city, p['ago24']))}</b>. Now: <b>{E(both(city, a['now_hpa']))}</b> "
+        ch = p["latest"] - p["ago24"]
+        lines.append(f"<p>24 hours ago: <b>{E(both(city, p['ago24']))}</b>. {'Latest reading' if p['station'] else 'Now'}: <b>{E(both(city, p['latest']))}</b> "
                      f"({E(change_text(city, ch))} since yesterday).</p>")
     lines.append(f"<p>Range over the last {span}: <b>{E(range_text(city, p['low'], p['high']))}</b>.</p>")
+    st = p["station"]
+    if st:
+        source = (f"Readings from the {E(st['name'])} weather station ({E(st['id'])}), "
+                  "National Weather Service. The dot is the latest reading.")
+    else:
+        source = ("Past hours come from MET Norway's short-range forecast, saved each morning by this page, "
+                  "not from a weather station.")
     return f"""      <h2>{E(name)} pressure over the last {span}</h2>
       <div class="card answer">{"".join(lines)}</div>
-      <div class="card"><figure>{history_chart(city, a, p)}<figcaption>Pressure in {unit(city)[0]}, local time. Past hours come from MET Norway's short-range forecast, saved each morning by this page, not from a weather station.</figcaption></figure></div>
+      <div class="card"><figure>{history_chart(city, a, p)}<figcaption>Pressure in {unit(city)[0]}, local time. {source}</figcaption></figure></div>
 """
 
 
@@ -782,8 +848,9 @@ def city_page(city, a, now, p=None):
     pairs = faq(city, a)
     if p and p["ago24"] is not None:
         pairs.insert(0, (f"What was the barometric pressure in {name} yesterday?",
-                         f"24 hours ago it was about {both(city, p['ago24'])}; now it is {both(city, a['now_hpa'])}, "
-                         f"{change_text(city, a['now_hpa'] - p['ago24'])} since then. Over the last "
+                         f"24 hours ago it was about {both(city, p['ago24'])}; "
+                         f"{'the latest reading is' if p['station'] else 'now it is'} {both(city, p['latest'])}, "
+                         f"{change_text(city, p['latest'] - p['ago24'])} since then. Over the last "
                          f"{'24 hours' if p['days'] <= 1 else str(p['days']) + ' days'} it moved within "
                          f"{range_text(city, p['low'], p['high'])}."))
     schema = {"@context": "https://schema.org", "@graph": [
@@ -818,7 +885,7 @@ def city_page(city, a, now, p=None):
       <h2>More cities</h2>
       {other_cities(city)}
       <p>Not near these cities? <a href="../near-me/">Find the closest forecast to you</a>, or see <a href="../pressure/">all {len(CITIES)} cities</a>.</p>
-      <p class="src">Data: MET Norway Locationforecast (CC BY 4.0), turned into an hourly series the same way as in the Paincast app. Changes are over 12 hours. Hours after the first {HOURLY_HOURS} come from 6-hourly steps, so those days show a part of the day instead of clock times.</p>
+      <p class="src">Data: MET Norway Locationforecast (CC BY 4.0), turned into an hourly series the same way as in the Paincast app. Changes are over 12 hours. Hours after the first {HOURLY_HOURS} come from 6-hourly steps, so those days show a part of the day instead of clock times.{" Past readings: National Weather Service (public domain)." if p and p["station"] else ""}</p>
 """
     return head(title, desc, url, LANG[city["country"]], schema) + body + foot()
 
@@ -1018,7 +1085,15 @@ def main():
                     out.mkdir(parents=True, exist_ok=True)
                     (out / f'{city["slug"]}.json').write_text(json.dumps(met), encoding="utf-8")
             a = analyse(city, met, now)
-            p = past_summary(city, a, update_history(city, a, now, save=not args.src), now)
+            past = update_history(city, a, now, save=not args.src)
+            p = None
+            if city["country"] == "US" and not args.src:
+                try:
+                    obs, station = nws_past(city, now)
+                    p = past_summary(city, a, obs, now, station)
+                except Exception as e:  # NWS down: fall back to the saved forecast hours
+                    print(f'{city["slug"]}: NWS {e}', file=sys.stderr)
+            p = p or past_summary(city, a, past, now)
         except Exception as e:  # one city failing keeps its old page
             failed.append(city["slug"])
             print(f'{city["slug"]}: {e}', file=sys.stderr)
