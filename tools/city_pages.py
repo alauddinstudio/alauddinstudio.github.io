@@ -36,6 +36,11 @@ ALL_CITIES = json.loads((ROOT / "data" / "paincast_cities.json").read_text(encod
 CITIES = [c for c in ALL_CITIES if c.get("from", "") <= datetime.now(timezone.utc).date().isoformat()]
 HISTORY = ROOT / "data" / "paincast_history"
 HISTORY_DAYS = 7
+# What usually moves the pressure in each city (hand-written, weather only).
+NOTES = json.loads((ROOT / "data" / "paincast_city_notes.json").read_text(encoding="utf-8"))
+# Day by day for each city, kept for good: local date -> [lowest, highest, biggest 12-hour change] in hPa,
+# from the same saved forecast hours as the history. It grows every day, so each page's record is its own.
+RECORD = ROOT / "data" / "paincast_record.json"
 SITE = "https://alauddinstudio.com/"
 NWS = "https://api.weather.gov/"
 MET = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat:.2f}&lon={lon:.2f}"
@@ -466,6 +471,104 @@ def update_history(city, a, now, save=True):
     return [(datetime.strptime(k, "%Y-%m-%dT%H").replace(tzinfo=UTC), v) for k, v in h.items() if start <= k < end]
 
 
+def load_record():
+    try:
+        return json.loads(RECORD.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def update_record(record, city, now):
+    """Adds each finished local day in the saved history to the city's record (never changes a day already kept)."""
+    zone = ZoneInfo(city["tz"])
+    hours = {datetime.strptime(k, "%Y-%m-%dT%H").replace(tzinfo=UTC): v for k, v in load_history(city).items()}
+    today = now.astimezone(zone).date()
+    days = {}
+    for t, v in hours.items():
+        days.setdefault(t.astimezone(zone).date(), []).append((t, v))
+    mine = record.setdefault(city["slug"], {})
+    for d, pts in days.items():
+        key = d.isoformat()
+        if d >= today or key in mine or len(pts) < 23:  # only full days (23 on a clock-change day)
+            continue
+        changes = [v - hours[t - timedelta(hours=12)] for t, v in pts if t - timedelta(hours=12) in hours]
+        if len(changes) < 20:
+            continue
+        big = max(changes, key=abs)
+        vals = [v for _, v in pts]
+        mine[key] = [round(min(vals), 1), round(max(vals), 1), round(big, 1)]
+
+
+def save_record(record):
+    record = {k: dict(sorted(v.items())) for k, v in sorted(record.items())}
+    RECORD.write_text(json.dumps(record, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+
+
+def km(a, b):
+    r = math.pi / 180
+    x = math.sin((b["lat"] - a["lat"]) * r / 2)
+    y = math.sin((b["lon"] - a["lon"]) * r / 2)
+    return 12742 * math.asin(math.sqrt(x * x + math.cos(a["lat"] * r) * math.cos(b["lat"] * r) * y * y))
+
+
+def dist_text(city, d):
+    return f"{round(d * 0.621):,} mi" if city["country"] in ("US", "GB") else f"{round(d):,} km"
+
+
+def nearby(city, n=6):
+    """The closest other live cities, any country, with the distance."""
+    others = sorted((km(city, c), c) for c in CITIES if c is not city)
+    return [(c, d) for d, c in others[:n]]
+
+
+def date_text(d):
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def local_section(city, a, record):
+    """'What to expect': the city's height, what moves its pressure, and our own day-by-day record."""
+    name = city["name"]
+    parts = []
+    m = round(a["altitude"])
+    if m >= 30:
+        local = 1013.25 * (1 - 2.25577e-5 * m) ** 5.25588
+        parts.append(f"<p>{E(name)} sits about {m:,} m ({round(m * 3.28084):,} ft) above sea level. Like most forecasts, "
+                     f"this page gives pressure on the sea-level scale, so places can be compared. The air at the city's own "
+                     f"height is thinner: on an average day a barometer there that isn't set to sea level reads about "
+                     f"{E(both(city, local))}.</p>")
+    else:
+        parts.append(f"<p>{E(name)} is close to sea level, so the numbers here are close to what a home barometer reads.</p>")
+    if NOTES.get(city["slug"]):
+        parts.append(f"<p>{E(NOTES[city['slug']])}</p>")
+    days = sorted(record.get(city["slug"], {}).items())
+    if len(days) >= 3:
+        lo = min(days, key=lambda d: d[1][0])
+        hi = max(days, key=lambda d: d[1][1])
+        big = max(days, key=lambda d: abs(d[1][2]))
+        n_big = sum(1 for _, v in days if abs(v[2]) >= STRONG)
+        first = datetime.fromisoformat(days[0][0])
+        dd = lambda k: date_text(datetime.fromisoformat(k))
+        parts.append(
+            f"<p><b>Our record for {E(name)}</b> ({len(days)} days since {E(date_text(first))}): the lowest was "
+            f"{E(both(city, lo[1][0]))} on {E(dd(lo[0]))} and the highest {E(both(city, hi[1][1]))} on {E(dd(hi[0]))}. "
+            f"{n_big} of those days had a big change; the biggest was a {'drop' if big[1][2] < 0 else 'rise'} of "
+            f"{E(change_text(city, big[1][2], sign=False))} in 12 hours on {E(dd(big[0]))}.</p>")
+        months = {}
+        for k, v in days:
+            months.setdefault(k[:7], []).append(v)
+        if len(months) >= 2:
+            rows = "".join(
+                f'<tr><td class="n">{datetime.strptime(mo, "%Y-%m").strftime("%b %Y")}</td>'
+                f'<td class="n">{value_text(city, min(v[0] for v in vs), False)}–{value_text(city, max(v[1] for v in vs), False)}</td>'
+                f'<td class="n">{sum(1 for v in vs if abs(v[2]) >= STRONG)} of {len(vs)}</td></tr>'
+                for mo, vs in sorted(months.items(), reverse=True)[:12])
+            parts.append(f'<div class="card tbl"><table><thead><tr><th>Month</th><th>Range ({unit(city)[0]})</th>'
+                         f'<th>Days with a big change</th></tr></thead><tbody>{rows}</tbody></table></div>')
+        parts.append('<p class="muted">The record is built from the short-range forecast this page saves each morning, '
+                     'not from station readings.</p>')
+    return f"      <h2>Pressure in {E(name)}: what to expect</h2>\n      " + "\n      ".join(parts) + "\n"
+
+
 # US cities: real readings from the National Weather Service instead. Its
 # observations API keeps the last 7 days for each station. barometricPressure
 # there is the station's altimeter setting: pressure at the station brought to
@@ -778,6 +881,8 @@ def faq(city, a):
          f"From MET Norway's forecast for {name} (CC BY 4.0). This page updates every morning. The Paincast app "
          "checks the forecast through the day and can alert you 24–48 hours before a big change."),
     ]
+    if NOTES.get(city["slug"]):
+        pairs.insert(2, (f"When does {name} get big pressure changes?", NOTES[city["slug"]]))
     if a["series"].station:
         m = round(a["altitude"])
         pairs.append((f"Why does {name}'s pressure look close to sea level?",
@@ -801,7 +906,7 @@ def other_cities(current):
     return f"<h3>{E(COUNTRY[code])}</h3><ul class=\"cities\">{items}</ul>"
 
 
-def city_page(city, a, now, p=None):
+def city_page(city, a, now, p=None, record=None):
     name, slug = city["name"], city["slug"]
     url = f"{SITE}paincast/{slug}/"
     label = unit(city)[0]
@@ -866,6 +971,8 @@ def city_page(city, a, now, p=None):
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in pairs]},
     ]}
+    near_html = "".join(f'<li><a href="../{c["slug"]}/">{E(full_name(c))}</a> <span class="muted">{dist_text(city, d)}</span></li>'
+                        for c, d in nearby(city))
     note = ""
     if a["series"].station:
         note = (f" Shown at {E(name)}'s own height (about {round(a['altitude']):,} m), "
@@ -879,9 +986,11 @@ def city_page(city, a, now, p=None):
       <div class="card tbl"><table><thead><tr><th>Day</th><th>Pressure ({label})</th><th>Change</th></tr></thead><tbody>
       {"".join(rows)}
       </tbody></table></div>
-      {cta(f"Get an alert 24–48 hours before big pressure changes in {name}.", city)}
+{local_section(city, a, record or {})}      {cta(f"Get an alert 24–48 hours before big pressure changes in {name}.", city)}
       <h2>Questions and answers</h2>
       {faq_html(pairs)}
+      <h2>Nearby cities</h2>
+      <ul class="cities">{near_html}</ul>
       <h2>More cities</h2>
       {other_cities(city)}
       <p>Not near these cities? <a href="../near-me/">Find the closest forecast to you</a>, or see <a href="../pressure/">all {len(CITIES)} cities</a>.</p>
@@ -1070,6 +1179,7 @@ def main():
     args = ap.parse_args()
     now = datetime.fromisoformat(args.now).astimezone(UTC) if args.now else datetime.now(UTC)
     results, failed = {}, []
+    record = load_record()
     for i, city in enumerate(CITIES):
         if args.only and city["slug"] not in args.only:
             continue
@@ -1086,6 +1196,8 @@ def main():
                     (out / f'{city["slug"]}.json').write_text(json.dumps(met), encoding="utf-8")
             a = analyse(city, met, now)
             past = update_history(city, a, now, save=not args.src)
+            if not args.src:
+                update_record(record, city, now)
             p = None
             if city["country"] == "US" and not args.src:
                 try:
@@ -1101,11 +1213,13 @@ def main():
         results[city["slug"]] = a
         page = ROOT / "paincast" / city["slug"] / "index.html"
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(city_page(city, a, now, p), encoding="utf-8", newline="\n")
+        page.write_text(city_page(city, a, now, p, record), encoding="utf-8", newline="\n")
         e = a["events"][0] if a["events"] else None
         print(f'{city["slug"]:14} {len(a["days"])} days  next: '
               f'{change_text(city, e["change"]) + " " + event_when(city, e, now) if e else "-"}'
               f'{"  (station)" if a["series"].station else ""}')
+    if not args.src:
+        save_record(record)
     if not args.only:
         hub = ROOT / "paincast" / "pressure" / "index.html"
         hub.parent.mkdir(parents=True, exist_ok=True)
