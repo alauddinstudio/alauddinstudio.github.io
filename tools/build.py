@@ -507,6 +507,11 @@ GUIDE_TEXT = {
         "cta_title": "Let Zaytun plan it for you",
         "cta": "Zaytun plans your Sabaq, Sabqi and Manzil every day and reminds you. Loop and slow down each ayah, hide words to test yourself, and record your recitation. Offline, no ads, with a 7-day free trial of Premium.",
     },
+    "alif-garden": {
+        "eyebrow": "For parents", "list": "Guides for parents", "more": "More guides for parents",
+        "cta_title": "Make letter practice a game",
+        "cta": "In Alif Garden your child hears, traces and plays with every Arabic letter, and each star grows a garden. Ages 4 to 8, no ads, no data collected. The first 5 letters are free.",
+    },
 }
 
 
