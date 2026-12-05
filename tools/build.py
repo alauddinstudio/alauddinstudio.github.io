@@ -554,9 +554,10 @@ def guide_list(app_slug):
     </section>"""
 
 
-def load_cities(slug):
-    """data/<app>_cities.json: the cities with a daily pressure page (Paincast). tools/city_pages.py writes the pages."""
-    f = ROOT / "data" / f"{slug}_cities.json"
+def load_cities(slug, lang=""):
+    """data/<app>_cities.json: the cities with a daily pressure page (Paincast). tools/city_pages.py writes the pages.
+    lang="de": data/<app>_cities_de.json, the German pages under <app>/de/ (tools/city_pages_de.py)."""
+    f = ROOT / "data" / f"{slug}_cities{'_' + lang if lang else ''}.json"
     if not f.exists():
         return []
     # A city with a future "from" date waits, so new pages go live a batch at a time.
@@ -566,7 +567,9 @@ def load_cities(slug):
 
 def city_paths():
     return [p for a in APPS for p in ([f'{a["slug"]}/pressure/', f'{a["slug"]}/near-me/'] if load_cities(a["slug"]) else [])
-            + [f'{a["slug"]}/{c["slug"]}/' for c in load_cities(a["slug"])]]
+            + [f'{a["slug"]}/{c["slug"]}/' for c in load_cities(a["slug"])]
+            + ([f'{a["slug"]}/de/'] if load_cities(a["slug"], "de") else [])
+            + [f'{a["slug"]}/de/{c["slug"]}/' for c in load_cities(a["slug"], "de")]]
 
 
 def city_list(app_slug):
@@ -579,6 +582,8 @@ def city_list(app_slug):
     cards = "".join(f'<a href="{c["slug"]}/"><b>{E(c["name"])}</b><span>{E(c["region"])}, {countries.get(c["country"], c["country"])}</span></a>' for c in picks)
     cards += f'<a href="pressure/"><b>All {len(cities)} cities</b><span>USA, UK, Canada, Australia</span></a>'
     cards += '<a href="near-me/"><b>Near me</b><span>Open the forecast closest to you</span></a>'
+    if load_cities(app_slug, "de"):
+        cards += '<a href="de/" lang="de"><b>Deutschland</b><span>Luftdruck heute, auf Deutsch</span></a>'
     return f"""
 
     <section class="about" id="cities">
