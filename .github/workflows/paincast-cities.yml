@@ -1,4 +1,4 @@
-# Rebuilds the 50 Paincast city pressure pages every day from the
+# Rebuilds the Paincast city pressure pages every day from the
 # MET Norway forecast, commits them, then asks GitHub Pages to build.
 # (A push made with GITHUB_TOKEN does not start a Pages build by itself.)
 name: Paincast city pages
@@ -47,3 +47,13 @@ jobs:
           git commit -m "Daily build (city pages, scheduled guides): $(date -u +%Y-%m-%d)"
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds"
+          echo "pushed=yes" >> "$GITHUB_OUTPUT"
+        id: publish
+
+      # Bing, DuckDuckGo and the other IndexNow engines hear about the
+      # changed pages at once. Waits a little so Pages has the new files.
+      - name: Tell search engines (IndexNow)
+        if: steps.publish.outputs.pushed == 'yes'
+        run: |
+          sleep 90
+          python3 tools/indexnow.py

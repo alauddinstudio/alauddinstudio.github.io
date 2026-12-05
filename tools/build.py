@@ -73,9 +73,11 @@ def ld(data):
     return f'\n  <script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
-def write_seo_files(folder, base, paths):
+def write_seo_files(folder, base, paths, daily=()):
+    """daily: pages rebuilt every morning (the Paincast city pages); they get today's date as lastmod."""
     (folder / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", encoding="utf-8", newline="\n")
-    urls = "".join(f"  <url><loc>{base}{p}</loc></url>\n" for p in paths)
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    urls = "".join(f"  <url><loc>{base}{p}</loc>{f'<lastmod>{today}</lastmod>' if p in daily else ''}</url>\n" for p in paths)
     (folder / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n',
         encoding="utf-8", newline="\n",
@@ -759,4 +761,4 @@ build_studio()
 for app in APPS:
     build_app_page(app)
 guide_paths = build_guides()
-write_seo_files(ROOT, BASE, ["", "games/"] + [g["slug"] + "/" for g in GAMES + APPS] + guide_paths + city_paths())
+write_seo_files(ROOT, BASE, ["", "games/"] + [g["slug"] + "/" for g in GAMES + APPS] + guide_paths + city_paths(), set(city_paths()))
