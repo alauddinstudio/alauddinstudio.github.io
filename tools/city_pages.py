@@ -726,7 +726,8 @@ def nice_step(span):
     return 10 * mag
 
 
-def chart(city, a):
+def chart(city, a, short_day=None, title=None, desc=None):
+    """short_day, title, desc: another language's words (tools/city_pages_de.py)."""
     s, zone = a["series"], a["zone"]
     label, factor, dec = unit(city)
     start = a["now_i"]
@@ -775,15 +776,15 @@ def chart(city, a):
             # On phones every other day's name hides (.alt), so the bigger letters fit.
             alt = ' class="alt"' if labels % 2 else ""
             labels += 1
-            parts.append(f'<text{alt} x="{(xt(a0) + xt(a1)) / 2:.1f}" y="{H - B + 28}" text-anchor="middle">{E(day_text(city, day, short=True))}</text>')
+            parts.append(f'<text{alt} x="{(xt(a0) + xt(a1)) / 2:.1f}" y="{H - B + 28}" text-anchor="middle">{E(short_day(day) if short_day else day_text(city, day, short=True))}</text>')
         day = nxt
     line = "M" + " L".join(f"{x(i):.1f},{y(val):.1f}" for i, val in enumerate(vals))
     area = f"{line} L{x(n - 1):.1f},{H - B} L{x(0):.1f},{H - B} Z"
     parts.append(f'<path d="{area}" fill="url(#pcfill)"/>')
     parts.append(f'<path d="{line}" fill="none" stroke="#4B4A9E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>')
     parts.append(f'<circle cx="{x(0):.1f}" cy="{y(vals[0]):.1f}" r="4.5" fill="#4B4A9E"/>')
-    title = f"Barometric pressure forecast for {full_name(city)}, {label}"
-    desc = (f"{range_text(city, a['low'], a['high'])} over the next {len(a['days'])} days. "
+    title = title or f"Barometric pressure forecast for {full_name(city)}, {label}"
+    desc = desc or (f"{range_text(city, a['low'], a['high'])} over the next {len(a['days'])} days. "
             f"Shaded: big changes ({threshold_text(city, STRONG)} or more in 12 hours).")
     return (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="ct cd" '
             f'font-family="Nunito, system-ui, sans-serif" font-size="12" fill="#6B6182">'
@@ -1064,6 +1065,7 @@ def hub_page(results, now):
       {cta("Get an alert 24–48 hours before big pressure changes where you live.")}
       <h2>Questions and answers</h2>
       {faq_html(pairs)}
+      <p lang="de">Auf Deutsch: <a href="../de/">Luftdruck heute in Deutschland</a></p>
 """
     return head(title, desc, url, "en", schema) + body + foot()
 

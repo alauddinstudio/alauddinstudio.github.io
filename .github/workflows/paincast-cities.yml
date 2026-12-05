@@ -24,7 +24,9 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Build city pages
-        run: python3 tools/city_pages.py
+        run: |
+          python3 tools/city_pages.py
+          python3 tools/city_pages_de.py
 
       # Guides in content/ with a future "date" stay hidden until that day,
       # so this daily build is what puts them live, a few a week.
