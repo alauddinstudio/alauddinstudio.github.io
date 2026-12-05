@@ -31,7 +31,11 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CITIES = json.loads((ROOT / "data" / "paincast_cities.json").read_text(encoding="utf-8"))
+ALL_CITIES = json.loads((ROOT / "data" / "paincast_cities.json").read_text(encoding="utf-8"))
+# A city with a future "from" date waits (build.py does the same), so pages go live a batch at a time.
+CITIES = [c for c in ALL_CITIES if c.get("from", "") <= datetime.now(timezone.utc).date().isoformat()]
+HISTORY = ROOT / "data" / "paincast_history"
+HISTORY_DAYS = 7
 SITE = "https://alauddinstudio.com/"
 MET = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat:.2f}&lon={lon:.2f}"
 # MET's terms: name the client and give a contact.
@@ -40,7 +44,7 @@ PLAY = ("https://play.google.com/store/apps/details?id=com.alauddin.paincast&ref
         "utm_source%3Dalauddinstudio.com%26utm_medium%3Dwebsite%26utm_campaign%3D{campaign}")
 UTC = timezone.utc
 E = html.escape
-VER = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes() for f in ("style.css", "app.js"))).hexdigest()[:8]
+VER = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes().replace(b"\r\n", b"\n") for f in ("style.css", "app.js"))).hexdigest()[:8]
 
 STRONG = 6.0            # hPa in 12 hours: "Big change" (Sensitivity.normal in the app)
 WATCH = STRONG * 0.6    # from here up: "Changing"
@@ -98,6 +102,7 @@ CSS = """
 .pc .cities { columns: 3 170px; column-gap: 18px; padding: 0; margin: 0; list-style: none; }
 .pc .cities li { break-inside: avoid; padding: 4px 0; }
 .pc .stale { background: #FFF2D6; border-radius: 12px; padding: 10px 14px; }
+.pc .cta-top { margin-top: 12px !important; font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .pc .src { font-size: 13px; color: var(--ink-soft); }
 @media (max-width: 560px) {
   .pc .cta { flex-direction: column; }
@@ -426,6 +431,121 @@ def analyse(city, met, now):
     }
 
 
+# ---------------------------------------------------------------- the last 7 days
+#
+# MET gives forecasts, not past readings. Each morning's run keeps the next 24
+# hours of its own short-range forecast in data/paincast_history/<city>.json
+# (UTC hour -> hPa, the same series the page shows). Strung together, those
+# make the "last 7 days" part of the page. The page says where they come from.
+
+def hour_key(t):
+    return floor_hour(t).strftime("%Y-%m-%dT%H")
+
+
+def load_history(city):
+    f = HISTORY / f'{city["slug"]}.json'
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def update_history(city, a, now, save=True):
+    """Adds the next 24 forecast hours to the city's history; returns the past hours as [(utc time, hPa)]."""
+    h = load_history(city)
+    s, i_now = a["series"], a["now_i"]
+    for i in range(i_now, min(i_now + 24, len(s.values))):
+        h[hour_key(s.time_at(i))] = round(s.values[i], 2)
+    oldest = hour_key(now - timedelta(days=HISTORY_DAYS + 1))
+    h = {k: v for k, v in sorted(h.items()) if k >= oldest}
+    if save:
+        HISTORY.mkdir(parents=True, exist_ok=True)
+        (HISTORY / f'{city["slug"]}.json').write_text(json.dumps(h, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    start, end = hour_key(now - timedelta(days=HISTORY_DAYS)), hour_key(now)
+    return [(datetime.strptime(k, "%Y-%m-%dT%H").replace(tzinfo=UTC), v) for k, v in h.items() if start <= k < end]
+
+
+def past_summary(city, a, past, now):
+    """None until there are at least 12 past hours."""
+    if len(past) < 12:
+        return None
+    hours = (floor_hour(now) - past[0][0]).total_seconds() / 3600
+    by_t = dict(past)
+    ago = by_t.get(floor_hour(now) - timedelta(hours=24))
+    vals = [v for _, v in past] + [a["now_hpa"]]
+    return {"hours": hours, "days": max(1, round(hours / 24)), "ago24": ago, "low": min(vals), "high": max(vals),
+            "points": past + [(floor_hour(now), a["now_hpa"])]}
+
+
+def history_chart(city, a, p):
+    zone = a["zone"]
+    label, factor, dec = unit(city)
+    pts = p["points"]
+    vals = [v * factor for _, v in pts]
+    t0, t1 = pts[0][0], pts[-1][0]
+    span = max((t1 - t0).total_seconds(), 3600)
+    W, H, L, R, T, B = 720, 220, 72, 10, 14, 44
+    lo, hi = min(vals), max(vals)
+    pad = max((hi - lo) * 0.12, 1.5 * factor)
+    lo, hi = lo - pad, hi + pad
+
+    def x(t):
+        return L + (W - L - R) * (t - t0).total_seconds() / span
+
+    def y(v):
+        return T + (H - T - B) * (hi - v) / (hi - lo)
+
+    parts = []
+    step = nice_step(hi - lo)
+    v = math.ceil(lo / step) * step
+    while v <= hi:
+        yy = y(v)
+        parts.append(f'<line x1="{L}" x2="{W - R}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="#2B2140" stroke-opacity="0.08"/>')
+        tick = f"{v:.{max(dec, 0 if step >= 1 else len(f'{step:g}'.split('.')[1]))}f}"
+        parts.append(f'<text x="{L - 8}" y="{yy:.1f}" dy="0.35em" text-anchor="end">{tick}</text>')
+        v += step
+    local = t0.astimezone(zone)
+    day = datetime(local.year, local.month, local.day, tzinfo=zone).astimezone(UTC)
+    labels = 0
+    while day < t1:
+        d = day.astimezone(zone)
+        nxt = (datetime(d.year, d.month, d.day) + timedelta(days=1)).replace(tzinfo=zone).astimezone(UTC)
+        a0, a1 = max(day, t0), min(nxt, t1)
+        if day > t0:
+            parts.append(f'<line x1="{x(day):.1f}" x2="{x(day):.1f}" y1="{T}" y2="{H - B}" stroke="#2B2140" stroke-opacity="0.12"/>')
+        if (a1 - a0) >= timedelta(hours=8):
+            alt = ' class="alt"' if labels % 2 else ""
+            labels += 1
+            parts.append(f'<text{alt} x="{(x(a0) + x(a1)) / 2:.1f}" y="{H - B + 28}" text-anchor="middle">{E(day_text(city, day, short=True))}</text>')
+        day = nxt
+    line = "M" + " L".join(f"{x(t):.1f},{y(v * factor):.1f}" for t, v in pts)
+    parts.append(f'<path d="{line}" fill="none" stroke="#8B80D9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>')
+    parts.append(f'<circle cx="{x(t1):.1f}" cy="{y(vals[-1]):.1f}" r="4.5" fill="#4B4A9E"/>')
+    title = f"Barometric pressure in {full_name(city)} over the last {p['days']} days, {label}"
+    desc = f"{range_text(city, p['low'], p['high'])}. The dot is now."
+    return (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="ht hd" '
+            f'font-family="Nunito, system-ui, sans-serif" font-size="12" fill="#6B6182">'
+            f'<title id="ht">{E(title)}</title><desc id="hd">{E(desc)}</desc>' + "".join(parts) + "</svg>")
+
+
+def past_section(city, a, p):
+    if not p:
+        return ""
+    name = city["name"]
+    n = p["days"]
+    span = "24 hours" if n <= 1 else f"{n} days"
+    lines = []
+    if p["ago24"] is not None:
+        ch = a["now_hpa"] - p["ago24"]
+        lines.append(f"<p>24 hours ago: <b>{E(both(city, p['ago24']))}</b>. Now: <b>{E(both(city, a['now_hpa']))}</b> "
+                     f"({E(change_text(city, ch))} since yesterday).</p>")
+    lines.append(f"<p>Range over the last {span}: <b>{E(range_text(city, p['low'], p['high']))}</b>.</p>")
+    return f"""      <h2>{E(name)} pressure over the last {span}</h2>
+      <div class="card answer">{"".join(lines)}</div>
+      <div class="card"><figure>{history_chart(city, a, p)}<figcaption>Pressure in {unit(city)[0]}, local time. Past hours come from MET Norway's short-range forecast, saved each morning by this page, not from a weather station.</figcaption></figure></div>
+"""
+
+
 # ---------------------------------------------------------------- the chart
 
 def nice_step(span):
@@ -608,16 +728,14 @@ def faq_html(pairs):
 
 
 def other_cities(current):
-    out = []
-    for code, country in COUNTRY.items():
-        items = "".join(
-            f'<li><a href="../{c["slug"]}/">{E(full_name(c))}</a></li>'
-            for c in CITIES if c["country"] == code and c is not current)
-        out.append(f"<h3>{E(country)}</h3><ul class=\"cities\">{items}</ul>")
-    return "\n".join(out)
+    code = current["country"]
+    items = "".join(
+        f'<li><a href="../{c["slug"]}/">{E(full_name(c))}</a></li>'
+        for c in CITIES if c["country"] == code and c is not current)
+    return f"<h3>{E(COUNTRY[code])}</h3><ul class=\"cities\">{items}</ul>"
 
 
-def city_page(city, a, now):
+def city_page(city, a, now, p=None):
     name, slug = city["name"], city["slug"]
     url = f"{SITE}paincast/{slug}/"
     label = unit(city)[0]
@@ -651,11 +769,23 @@ def city_page(city, a, now):
             f'<td><span class="pill {lvl}">{LEVEL_TEXT[lvl]}</span>{E(day_change_text(city, d, now))} '
             f'<span class="muted">{E(change_text(city, d["change"]))}</span></td></tr>')
     updated = f"{day_text(city, now)}, {when_now}"
-    # The title stays the same every day; MET's forecast always reaches 9 days.
-    title = f"{name} Barometric Pressure Today & 9-Day Forecast"
-    desc = (f"Barometric pressure in {full_name(city)} for the next 9 days, hour by hour, in {label}. "
+    # MET's forecast always reaches 9 days. The past part grows from the saved history.
+    if p and p["days"] >= 6:
+        title = f"{name} Barometric Pressure: Today, Last 7 Days & Forecast"
+    elif p and p["ago24"] is not None:
+        title = f"{name} Barometric Pressure: Today, Last 24 Hours & Forecast"
+    else:
+        title = f"{name} Barometric Pressure Today & 9-Day Forecast"
+    past_words = f"the last {'7 days' if p['days'] >= 6 else '24 hours'} and " if p and p["ago24"] is not None else ""
+    desc = (f"Barometric pressure in {full_name(city)} for {past_words}the next 9 days, hour by hour, in {label}. "
             f"{meta_next} Updated daily.")
     pairs = faq(city, a)
+    if p and p["ago24"] is not None:
+        pairs.insert(0, (f"What was the barometric pressure in {name} yesterday?",
+                         f"24 hours ago it was about {both(city, p['ago24'])}; now it is {both(city, a['now_hpa'])}, "
+                         f"{change_text(city, a['now_hpa'] - p['ago24'])} since then. Over the last "
+                         f"{'24 hours' if p['days'] <= 1 else str(p['days']) + ' days'} it moved within "
+                         f"{range_text(city, p['low'], p['high'])}."))
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc,
          "dateModified": now.isoformat(timespec="minutes"), "inLanguage": LANG[city["country"]],
@@ -674,11 +804,11 @@ def city_page(city, a, now):
         note = (f" Shown at {E(name)}'s own height (about {round(a['altitude']):,} m), "
                 "on the sea-level scale, so the day's heat doesn't fake a change.")
     body = f"""      <p class="crumbs"><a href="../">Paincast</a> › <a href="../pressure/">Pressure by city</a> › {E(full_name(city))}</p>
-      <h1>{E(name)} barometric pressure forecast</h1>
+      <h1>{E(name)} barometric pressure today</h1>
       <p class="updated">Next {n_days} days · Updated {E(updated)} · {E(COUNTRY[city["country"]])}</p>
-      {stale_note(city, now)}<div class="card answer {lead_cls}">{now_line}{lead}</div>
+      {stale_note(city, now)}<div class="card answer {lead_cls}">{now_line}{lead}<p class="cta-top"><a class="btn" href="{play(city)}" target="_blank" rel="noopener">{PLAY_SVG} Get alerts for {E(name)}</a> <span class="muted">24–48 hours before big changes</span></p></div>
       <div class="card"><figure>{chart(city, a)}<figcaption>Pressure in {label}, local time. Shaded: big changes ({E(threshold_text(city, STRONG))} or more in 12 hours).{note}</figcaption></figure></div>
-      <h2>Day by day</h2>
+{past_section(city, a, p)}      <h2>Next 9 days, day by day</h2>
       <div class="card tbl"><table><thead><tr><th>Day</th><th>Pressure ({label})</th><th>Change</th></tr></thead><tbody>
       {"".join(rows)}
       </tbody></table></div>
@@ -687,6 +817,7 @@ def city_page(city, a, now):
       {faq_html(pairs)}
       <h2>More cities</h2>
       {other_cities(city)}
+      <p>Not near these cities? <a href="../near-me/">Find the closest forecast to you</a>, or see <a href="../pressure/">all {len(CITIES)} cities</a>.</p>
       <p class="src">Data: MET Norway Locationforecast (CC BY 4.0), turned into an hourly series the same way as in the Paincast app. Changes are over 12 hours. Hours after the first {HOURLY_HOURS} come from 6-hourly steps, so those days show a part of the day instead of clock times.</p>
 """
     return head(title, desc, url, LANG[city["country"]], schema) + body + foot()
@@ -695,7 +826,7 @@ def city_page(city, a, now):
 def hub_page(results, now):
     url = f"{SITE}paincast/pressure/"
     title = "Barometric Pressure Forecast by City: US, UK, Canada, Australia"
-    desc = ("Free 9-day barometric pressure forecasts for 50 cities in the US, UK, Canada and Australia, "
+    desc = (f"Free 9-day barometric pressure forecasts for {len(CITIES)} cities in the US, UK, Canada and Australia, "
             "updated every morning. See when the next big pressure drop or rise comes.")
     sections = []
     for code, country in COUNTRY.items():
@@ -740,16 +871,125 @@ def hub_page(results, now):
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in pairs]},
     ]}
+    soon = biggest_soon(results, now)
+    soon_rows = "".join(
+        f'<tr><td><a href="../{c["slug"]}/">{E(full_name(c))}</a></td><td><span class="pill strong">{"Drop" if e["change"] < 0 else "Rise"}</span>'
+        f'{E(event_when(c, e, now))}</td><td class="n">{E(change_text(c, e["change"]))}</td></tr>' for _, c, e in soon)
+    soon_html = (f"""      <h2 id="this-week">Biggest pressure changes in the next 3 days</h2>
+      <div class="card tbl"><table><thead><tr><th>City</th><th>When</th><th>Change in 12 hours</th></tr></thead><tbody>{soon_rows}</tbody></table></div>
+      <p>Not sure which city is closest? <a href="../near-me/">Find the forecast near you</a>.</p>""" if soon else
+                 '      <p><a href="../near-me/">Find the forecast near you</a>.</p>')
     body = f"""      <p class="crumbs"><a href="../">Paincast</a> › Pressure by city</p>
       <h1>Barometric pressure forecast by city</h1>
       <p class="updated">Updated {now.strftime("%a, %b")} {now.day}, {now.strftime("%H:%M")} UTC · Data: MET Norway</p>
-      <div class="card answer lead-calm"><p>The next 9 days of air pressure for 50 cities in the United States, the United Kingdom, Canada and Australia. A big change means {STRONG:g} hPa (0.18 inHg) or more within 12 hours.</p></div>
+      <div class="card answer lead-calm"><p>The next 9 days of air pressure for {len(CITIES)} cities in the United States, the United Kingdom, Canada and Australia. A big change means {STRONG:g} hPa (0.18 inHg) or more within 12 hours.</p></div>
+{soon_html}
 {chr(10).join(sections)}
       {cta("Get an alert 24–48 hours before big pressure changes where you live.")}
       <h2>Questions and answers</h2>
       {faq_html(pairs)}
 """
     return head(title, desc, url, "en", schema) + body + foot()
+
+
+def near_me_page(results, now):
+    """/paincast/near-me/: finds the closest city page in the browser. The location never leaves the phone."""
+    url = f"{SITE}paincast/near-me/"
+    title = "Barometric Pressure Near Me: Today & 9-Day Forecast"
+    desc = (f"Find the barometric pressure forecast closest to you: tap once and we open the nearest of our "
+            f"{len(CITIES)} city pages, with today's pressure, the last 24 hours and the next 9 days.")
+    data = [{"s": c["slug"], "n": full_name(c), "c": c["country"], "a": c["lat"], "o": c["lon"]} for c in CITIES]
+    pairs = [
+        ("How do I find the barometric pressure near me?",
+         "Tap “Use my location”. Your browser asks for permission, then this page opens the forecast for the closest "
+         "city we cover. Or pick a city from the list below."),
+        ("Is my location sent anywhere?",
+         "No. The distance to each city is worked out in your browser. Nothing about your location is sent to us or saved."),
+        ("What if there is no city near me?",
+         "The Paincast app gives a 9-day pressure forecast for any place in the world, by location, city or ZIP code, "
+         "and can alert you 24–48 hours before a big change."),
+        ("What is normal barometric pressure?",
+         "At sea level the average is about 1013 hPa (29.92 inHg). Most days it stays between about 1000 and 1030 hPa "
+         "(29.5 to 30.4 inHg). A change of 6 hPa (0.18 inHg) or more within 12 hours is a big change."),
+    ]
+    schema = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc,
+         "publisher": {"@type": "Organization", "name": "Alauddin Studio", "url": SITE}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Paincast", "item": f"{SITE}paincast/"},
+            {"@type": "ListItem", "position": 2, "name": "Pressure near me", "item": url}]},
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in pairs]},
+    ]}
+    lists = "\n".join(
+        f'<h3>{E(country)}</h3><ul class="cities">' + "".join(
+            f'<li><a href="../{c["slug"]}/">{E(full_name(c))}</a></li>' for c in CITIES if c["country"] == code) + "</ul>"
+        for code, country in COUNTRY.items())
+    script = """<script>
+(function () {
+  var cities = %s;
+  var btn = document.getElementById("locate"), out = document.getElementById("near");
+  function km(a, b, c, d) {
+    var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2);
+    return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y));
+  }
+  function show(text) { out.hidden = false; out.innerHTML = text; }
+  btn.addEventListener("click", function () {
+    if (!navigator.geolocation) { show("Your browser cannot share a location. Pick a city below."); return; }
+    btn.disabled = true; btn.textContent = "Finding you…";
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var la = p.coords.latitude, lo = p.coords.longitude;
+      var near = cities.map(function (c) { return { c: c, d: km(la, lo, c.a, c.o) }; })
+                       .sort(function (x, y) { return x.d - y.d; }).slice(0, 3);
+      var unitMi = near[0].c.c === "US" || near[0].c.c === "GB";
+      function dist(d) { return unitMi ? Math.round(d * 0.621) + " mi" : Math.round(d) + " km"; }
+      var links = near.map(function (n) {
+        return '<li><a href="../' + n.c.s + '/">' + n.c.n + '</a> <span class="muted">' + dist(n.d) + '</span></li>';
+      }).join("");
+      if (near[0].d <= 150) {
+        show('<p>Closest forecast: <b><a href="../' + near[0].c.s + '/">' + near[0].c.n + '</a></b> (' + dist(near[0].d) +
+             ' away). Opening it…</p><ul>' + links + '</ul>');
+        setTimeout(function () { location.href = "../" + near[0].c.s + "/"; }, 1200);
+      } else {
+        show('<p>We don’t have a city page near you yet. The closest are:</p><ul>' + links +
+             '</ul><p>For your exact place, the Paincast app gives a 9-day forecast anywhere in the world.</p>');
+      }
+      btn.disabled = false; btn.textContent = "Use my location";
+    }, function () {
+      show("No location was shared. Pick a city below."); btn.disabled = false; btn.textContent = "Use my location";
+    }, { timeout: 15000, maximumAge: 600000 });
+  });
+})();
+</script>
+""" % json.dumps(data, separators=(",", ":"))
+    body = f"""      <p class="crumbs"><a href="../">Paincast</a> › Pressure near me</p>
+      <h1>Barometric pressure near me</h1>
+      <p class="updated">{len(CITIES)} cities in the United States, the United Kingdom, Canada and Australia · Updated every morning</p>
+      <div class="card answer lead-calm"><p>Tap once to open the pressure forecast closest to you: today's pressure, the last 24 hours and the next 9 days, with the next big drop or rise.</p>
+      <p class="cta-top"><button class="btn" id="locate" type="button">Use my location</button> <span class="muted">Your location stays on your phone</span></p>
+      <div id="near" hidden></div></div>
+      {cta("Get a 9-day forecast for your exact place, and an alert 24–48 hours before big changes.", depth=2)}
+      <h2>All cities</h2>
+{lists}
+      <h2>Questions and answers</h2>
+      {faq_html(pairs)}
+{script}"""
+    return head(title, desc, url, "en", schema) + body + foot()
+
+
+def biggest_soon(results, now, hours=72, limit=10):
+    """The biggest changes starting within the next few days, across all cities."""
+    rows = []
+    for c in CITIES:
+        a = results.get(c["slug"])
+        if not a:
+            continue
+        for e in a["events"]:
+            if e["from"] <= now + timedelta(hours=hours):
+                rows.append((abs(e["change"]), c, e))
+                break
+    rows.sort(key=lambda r: -r[0])
+    return rows[:limit]
 
 
 # ---------------------------------------------------------------- main
@@ -778,6 +1018,7 @@ def main():
                     out.mkdir(parents=True, exist_ok=True)
                     (out / f'{city["slug"]}.json').write_text(json.dumps(met), encoding="utf-8")
             a = analyse(city, met, now)
+            p = past_summary(city, a, update_history(city, a, now, save=not args.src), now)
         except Exception as e:  # one city failing keeps its old page
             failed.append(city["slug"])
             print(f'{city["slug"]}: {e}', file=sys.stderr)
@@ -785,7 +1026,7 @@ def main():
         results[city["slug"]] = a
         page = ROOT / "paincast" / city["slug"] / "index.html"
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(city_page(city, a, now), encoding="utf-8", newline="\n")
+        page.write_text(city_page(city, a, now, p), encoding="utf-8", newline="\n")
         e = a["events"][0] if a["events"] else None
         print(f'{city["slug"]:14} {len(a["days"])} days  next: '
               f'{change_text(city, e["change"]) + " " + event_when(city, e, now) if e else "-"}'
@@ -794,6 +1035,9 @@ def main():
         hub = ROOT / "paincast" / "pressure" / "index.html"
         hub.parent.mkdir(parents=True, exist_ok=True)
         hub.write_text(hub_page(results, now), encoding="utf-8", newline="\n")
+        near = ROOT / "paincast" / "near-me" / "index.html"
+        near.parent.mkdir(parents=True, exist_ok=True)
+        near.write_text(near_me_page(results, now), encoding="utf-8", newline="\n")
     print(f"{len(results)} pages, {len(failed)} failed" + (f": {' '.join(failed)}" if failed else ""))
     # Half the cities failing means MET or the network is down: fail the run so it shows.
     if len(failed) > len(CITIES) // 2:

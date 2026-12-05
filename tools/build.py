@@ -507,6 +507,13 @@ GUIDE_TEXT = {
         "cta_title": "Let Zaytun plan it for you",
         "cta": "Zaytun plans your Sabaq, Sabqi and Manzil every day and reminds you. Loop and slow down each ayah, hide words to test yourself, and record your recitation. Offline, no ads, with a 7-day free trial of Premium.",
     },
+    # Paincast: weather facts and the user's own diary only, never a health claim
+    # (alauddin-apps: docs/paincast/store_listing/claims.md).
+    "paincast": {
+        "eyebrow": "Pressure explained", "list": "Pressure guides", "more": "More pressure guides",
+        "cta_title": "Know before the pressure changes",
+        "cta": "Paincast watches the 9-day barometric pressure forecast for your place and can alert you 24 to 48 hours before big changes. Its one-tap diary lets you see how your own entries line up with the pressure. Weather information, not medical advice.",
+    },
     "alif-garden": {
         "eyebrow": "For parents", "list": "Guides for parents", "more": "More guides for parents",
         "cta_title": "Make letter practice a game",
@@ -548,11 +555,15 @@ def guide_list(app_slug):
 def load_cities(slug):
     """data/<app>_cities.json: the cities with a daily pressure page (Paincast). tools/city_pages.py writes the pages."""
     f = ROOT / "data" / f"{slug}_cities.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    if not f.exists():
+        return []
+    # A city with a future "from" date waits, so new pages go live a batch at a time.
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    return [c for c in json.loads(f.read_text(encoding="utf-8")) if c.get("from", "") <= today]
 
 
 def city_paths():
-    return [p for a in APPS for p in ([f'{a["slug"]}/pressure/'] if load_cities(a["slug"]) else [])
+    return [p for a in APPS for p in ([f'{a["slug"]}/pressure/', f'{a["slug"]}/near-me/'] if load_cities(a["slug"]) else [])
             + [f'{a["slug"]}/{c["slug"]}/' for c in load_cities(a["slug"])]]
 
 
@@ -565,6 +576,7 @@ def city_list(app_slug):
     picks = [c for c in cities if c["slug"] in featured] or cities[:7]
     cards = "".join(f'<a href="{c["slug"]}/"><b>{E(c["name"])}</b><span>{E(c["region"])}, {countries.get(c["country"], c["country"])}</span></a>' for c in picks)
     cards += f'<a href="pressure/"><b>All {len(cities)} cities</b><span>USA, UK, Canada, Australia</span></a>'
+    cards += '<a href="near-me/"><b>Near me</b><span>Open the forecast closest to you</span></a>'
     return f"""
 
     <section class="about" id="cities">
