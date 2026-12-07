@@ -1026,6 +1026,104 @@
           "https://www.facebook.com/profile.php?id=61597220095664"
         ]
       ]
+    },
+    {
+      "slug": "wrapnest",
+      "name": "Wrapnest",
+      "title": "Wrapnest: Gift List & Tracker",
+      "description": "Wrapnest is a gift list and budget tracker. Add the people you buy for, write down gift ideas, and tick each one when it is bought.",
+      "category": "LifestyleApplication",
+      "pkg": "com.alauddin.wrapnest",
+      "status": "soon",
+      "tagline": "Every gift on one simple list, with a budget for each person.",
+      "highlights": [
+        "🎁 One gift list",
+        "💰 A budget per person",
+        "📱 Stays on your phone"
+      ],
+      "color": "#B5384A",
+      "color2": "#E3B65C",
+      "tag": "Gift list & budget",
+      "lead": "So many people to buy for? Put every gift idea on one list, tick what is bought and wrapped, and see what is left of your budget.",
+      "particles": [
+        "🎁",
+        "✨"
+      ],
+      "bg": "#FBF5EA",
+      "features": [
+        [
+          "👨‍👩‍👧",
+          "Everyone in one place",
+          "Mom, Dad, your partner, your sister, a friend."
+        ],
+        [
+          "💰",
+          "Budgets",
+          "A budget for each person, with spent and left at a glance."
+        ],
+        [
+          "✅",
+          "Bought and wrapped",
+          "One tap when it is bought, one more when it is wrapped."
+        ],
+        [
+          "🛍️",
+          "Left to buy",
+          "What is still missing, sorted by store."
+        ],
+        [
+          "🎄",
+          "Occasions",
+          "Christmas countdown; with Premium, birthdays and any date."
+        ],
+        [
+          "🌍",
+          "Eight languages",
+          "English, Deutsch, Français, Español, Português, 日本語, 한국어, 繁體中文."
+        ]
+      ],
+      "steps": [
+        [
+          "Add your people",
+          "Everyone you buy for."
+        ],
+        [
+          "Write down ideas",
+          "With a price, store, link or note."
+        ],
+        [
+          "Tick when bought",
+          "Your budget updates by itself."
+        ]
+      ],
+      "faq": [
+        [
+          "What is free and what is Premium?",
+          "Free: up to 3 people on your Christmas list, with budgets. Premium adds everyone on your list, birthdays and other occasions, and the Evergreen ribbon look."
+        ],
+        [
+          "Can others see my lists?",
+          "No. Your lists stay on your phone; there is no account. See the <a href=\"privacy.html\">Privacy Policy</a>."
+        ],
+        [
+          "How do I cancel my subscription?",
+          "<b>Android:</b> Google Play → profile icon → Payments &amp; subscriptions → Subscriptions → Wrapnest → Cancel.<br><b>iPhone:</b> Settings → your name → Subscriptions → Wrapnest → Cancel Subscription.<br>Cancel at least 24 hours before the end of the period to avoid the next charge. Deleting the app does not cancel the subscription."
+        ],
+        [
+          "I bought Premium but the app still asks me to pay.",
+          "Open Settings and tap <b>Restore purchases</b>, using the same Google account or Apple ID you paid with. If that does not help, email us."
+        ],
+        [
+          "How do I get a refund?",
+          "Payments are handled by Google and Apple, so refunds are too. Android: Google Play → Payments &amp; subscriptions → Budget &amp; history. iPhone: <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>."
+        ],
+        [
+          "How do I move my lists to a new phone?",
+          "Save a backup in Settings on the old phone and open it on the new one."
+        ]
+      ],
+      "shots": 6,
+      "dark_shots": false
     }
   ]
 }
