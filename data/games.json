@@ -26,7 +26,8 @@
       "alif-garden",
       "kinring",
       "zaytun",
-      "paincast"
+      "paincast",
+      "quit-pet"
     ]
   },
   "games": [
@@ -1132,7 +1133,7 @@
       "description": "Quitkin is a vape tracker and puff counter with a cozy pet, for adults who want to vape less or quit.",
       "category": "HealthApplication",
       "pkg": "com.alauddin.quitpet",
-      "status": "soon",
+      "status": "live",
       "tagline": "Count each puff, see what you save, and look after a little friend.",
       "highlights": [
         "🌱 A cozy pet",
