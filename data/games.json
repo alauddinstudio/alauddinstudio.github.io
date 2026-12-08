@@ -1124,6 +1124,104 @@
       ],
       "shots": 6,
       "dark_shots": false
+    },
+    {
+      "slug": "quit-pet",
+      "name": "Quitkin",
+      "title": "Quitkin: Quit Vape Tracker",
+      "description": "Quitkin is a vape tracker and puff counter with a cozy pet, for adults who want to vape less or quit.",
+      "category": "HealthApplication",
+      "pkg": "com.alauddin.quitpet",
+      "status": "soon",
+      "tagline": "Count each puff, see what you save, and look after a little friend.",
+      "highlights": [
+        "🌱 A cozy pet",
+        "➕ One-tap puff counter",
+        "💰 Money saved"
+      ],
+      "color": "#2F7F72",
+      "color2": "#7FD3C0",
+      "tag": "Vape tracker & puff counter",
+      "lead": "Want to vape less, or quit? Count each puff with one tap, and watch your pet and its room get brighter as you cut down.",
+      "particles": [
+        "🌱",
+        "✨"
+      ],
+      "bg": "#FBF2E8",
+      "features": [
+        [
+          "➕",
+          "Puff counter",
+          "One tap each time. Today's number is always in front of you."
+        ],
+        [
+          "🌱",
+          "Your buddy",
+          "Vape less and the fog in the room lifts."
+        ],
+        [
+          "💰",
+          "Money saved",
+          "See what you did not spend."
+        ],
+        [
+          "📉",
+          "Step-down plan",
+          "With Premium: a daily limit that gets smaller each week."
+        ],
+        [
+          "🫧",
+          "Craving SOS",
+          "With Premium: 2 minutes of breathing with your pet."
+        ],
+        [
+          "🌍",
+          "Eight languages",
+          "English, Deutsch, Français, Español, Português, 日本語, 한국어, 繁體中文."
+        ]
+      ],
+      "steps": [
+        [
+          "Say what you use",
+          "How much a day, and what it costs."
+        ],
+        [
+          "Tap +1",
+          "Each time you vape."
+        ],
+        [
+          "Watch the room",
+          "It gets brighter as you cut down."
+        ]
+      ],
+      "faq": [
+        [
+          "What is free and what is Premium?",
+          "Free: vape-free time, today's puff counter, money saved, your pet with its first room and the first 3 milestones, backup and export. Premium adds the step-down plan, Craving SOS, charts, tracking more than one product, and more gifts."
+        ],
+        [
+          "Is Quitkin medical advice?",
+          "No. It is a tracking app for adults, not a medical device. For help to quit, talk to a doctor or a stop-smoking service."
+        ],
+        [
+          "Where is my data?",
+          "Your puff log stays on your phone; there is no account. See the <a href=\"privacy.html\">Privacy Policy</a>."
+        ],
+        [
+          "How do I cancel my subscription?",
+          "<b>Android:</b> Google Play → profile icon → Payments &amp; subscriptions → Subscriptions → Quitkin → Cancel.<br><b>iPhone:</b> Settings → your name → Subscriptions → Quitkin → Cancel Subscription.<br>Cancel at least 24 hours before the end of the period to avoid the next charge. Deleting the app does not cancel the subscription."
+        ],
+        [
+          "I bought Premium but the app still asks me to pay.",
+          "Open Settings and tap <b>Restore</b>, using the same Google account or Apple ID you paid with. If that does not help, email us."
+        ],
+        [
+          "How do I delete my data?",
+          "Your log is only on your phone: delete the app or clear its storage. To delete data linked to your app ID (crash reports, usage events), email us."
+        ]
+      ],
+      "shots": 5,
+      "dark_shots": false
     }
   ]
 }
