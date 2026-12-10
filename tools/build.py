@@ -577,7 +577,7 @@ def city_list(app_slug):
     if not cities:
         return ""
     countries = {"US": "USA", "GB": "UK", "CA": "Canada", "AU": "Australia"}
-    featured = ["new-york", "chicago", "boston", "london", "manchester", "toronto", "sydney"]
+    featured = ["new-york", "chicago", "boston", "london", "manchester", "toronto", "sydney", "melbourne", "adelaide", "brisbane", "perth"]
     picks = [c for c in cities if c["slug"] in featured] or cities[:7]
     cards = "".join(f'<a href="{c["slug"]}/"><b>{E(c["name"])}</b><span>{E(c["region"])}, {countries.get(c["country"], c["country"])}</span></a>' for c in picks)
     cards += f'<a href="pressure/"><b>All {len(cities)} cities</b><span>USA, UK, Canada, Australia</span></a>'
