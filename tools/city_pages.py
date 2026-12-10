@@ -949,8 +949,9 @@ def city_page(city, a, now, p=None, record=None):
     else:
         title = f"{name} Barometric Pressure Today & 9-Day Forecast"
     past_words = f"the last {'7 days' if p['days'] >= 6 else '24 hours'} and " if p and p["ago24"] is not None else ""
-    desc = (f"Barometric pressure in {full_name(city)} for {past_words}the next 9 days, hour by hour, in {label}. "
-            f"{meta_next} Updated daily.")
+    # Lead with the live number: it is what the searcher wants and it changes every day.
+    desc = (f"Barometric pressure in {full_name(city)} now: {both(city, a['now_hpa'])}, {a['trend']}. "
+            f"Hour by hour for {past_words}the next 9 days. {meta_next} Updated daily.")
     pairs = faq(city, a)
     if p and p["ago24"] is not None:
         pairs.insert(0, (f"What was the barometric pressure in {name} yesterday?",
