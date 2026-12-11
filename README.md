@@ -10,7 +10,7 @@ The whole Alauddin Studio website lives in this one repo. When you push here, Gi
    python3 tools/build.py
    python3 tools/seo_pages.py
    ```
-   Run both: `build.py` rewrites `sitemap.xml`, and `seo_pages.py` adds the Quran and Qaida pages back to it.
+   `build.py` rewrites `sitemap.xml` (it keeps the Quran and Qaida block that `seo_pages.py` adds, so running it alone is safe). Every URL gets a `lastmod`: today for the daily city pages, otherwise the date of the page's last git commit. Run `seo_pages.py` too when you change the Quran or Qaida pages.
 3. **Never change a page's address.** These addresses are set in Play Console, AdMob and the game code.
 4. **Run `git pull` before you start.** A GitHub Action commits the Paincast city pages every day (09:17 UTC), so your copy falls behind.
 

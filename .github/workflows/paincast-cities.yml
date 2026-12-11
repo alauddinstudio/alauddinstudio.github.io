@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # full history, so sitemap lastmod can use each page's last commit date
 
       - name: Build city pages
         run: |

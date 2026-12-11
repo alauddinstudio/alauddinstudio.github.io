@@ -16,6 +16,7 @@ import json
 import math
 import pathlib
 import re
+import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://alauddinstudio.com"
@@ -65,6 +66,8 @@ def head(title, desc, url, depth, color, schema):
   <meta property="og:title" content="{E(title)}">
   <meta property="og:description" content="{E(desc)}">
   <meta property="og:url" content="{url}">
+  <meta property="og:image" content="https://alauddinstudio.com/{'zaytun' if color == Z_COLOR else 'alif-garden'}/icon.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="article">
   <link rel="canonical" href="{url}">
   <link rel="icon" href="{up}assets/favicon.png">
@@ -332,12 +335,22 @@ def qaida_hub(urls):
     write("alif-garden/qaida/index.html", head(title, desc, url, 2, A_COLOR, schema) + body + foot(2), urls, url)
 
 
+def lastmod(url):
+    """Date of the last commit that changed the page (blank if new)."""
+    rel = url.replace("https://alauddinstudio.com/", "") + "index.html"
+    try:
+        d = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip()
+    except Exception:
+        d = ""
+    return f"<lastmod>{d}</lastmod>" if d else ""
+
+
 def sitemap(urls):
     p = ROOT / "sitemap.xml"
     text = p.read_text(encoding="utf-8")
     # Drop the old generated block, then add the current one.
     text = re.sub(r"\n  <!-- seo_pages\.py -->.*?<!-- /seo_pages\.py -->", "", text, flags=re.S)
-    block = "\n  <!-- seo_pages.py -->\n" + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "  <!-- /seo_pages.py -->"
+    block = "\n  <!-- seo_pages.py -->\n" + "".join(f"  <url><loc>{u}</loc>{lastmod(u)}</url>\n" for u in urls) + "  <!-- /seo_pages.py -->"
     text = text.replace("\n</urlset>", block + "\n</urlset>")
     p.write_text(text, encoding="utf-8")
 
