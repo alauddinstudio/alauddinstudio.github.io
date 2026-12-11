@@ -8,6 +8,7 @@ import html
 import json
 import pathlib
 import re
+import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "data" / "games.json").read_text(encoding="utf-8"))
@@ -73,13 +74,34 @@ def ld(data):
     return f'\n  <script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
+def git_date(path):
+    """Date of the last commit that touched this file (YYYY-MM-DD), or None if it is new or git is missing."""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", str(path)], cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip()
+    except Exception:
+        return None
+    return out or None
+
+
 def write_seo_files(folder, base, paths, daily=()):
-    """daily: pages rebuilt every morning (the Paincast city pages); they get today's date as lastmod."""
+    """daily: pages rebuilt every morning (the Paincast city pages); they get today's date as lastmod.
+    Every other page gets the date of the last commit that changed it.
+    The block seo_pages.py adds (Quran and Qaida pages) is kept, so running build.py alone no longer drops it."""
     (folder / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", encoding="utf-8", newline="\n")
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    urls = "".join(f"  <url><loc>{base}{p}</loc>{f'<lastmod>{today}</lastmod>' if p in daily else ''}</url>\n" for p in paths)
+
+    def lastmod(p):
+        d = today if p in daily else git_date(folder / p / "index.html")
+        return f"<lastmod>{d}</lastmod>" if d else ""
+
+    urls = "".join(f"  <url><loc>{base}{p}</loc>{lastmod(p)}</url>\n" for p in paths)
+    old = folder / "sitemap.xml"
+    kept = ""
+    if old.exists():
+        m = re.search(r"  <!-- seo_pages\.py -->.*?<!-- /seo_pages\.py -->\n", old.read_text(encoding="utf-8"), flags=re.S)
+        kept = m.group(0) if m else ""
     (folder / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n',
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}{kept}</urlset>\n',
         encoding="utf-8", newline="\n",
     )
     print("built robots.txt and sitemap.xml for", base)
