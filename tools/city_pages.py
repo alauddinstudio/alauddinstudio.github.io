@@ -811,6 +811,7 @@ def head(title, desc, url, lang, schema, depth=2):
   <meta property="og:image" content="{SITE}paincast/icon.png">
   <meta property="og:url" content="{url}">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{url}">
   <link rel="icon" href="{up}assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">

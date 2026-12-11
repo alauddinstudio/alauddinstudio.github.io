@@ -640,7 +640,11 @@ def build_guides():
                 "image": image, "datePublished": g["date"], "dateModified": g["updated"], "mainEntityOfPage": url,
                 "author": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
                 "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
-            }) + ld(faq_ld(g["faq"]))
+            }) + ld(faq_ld(g["faq"])) + ld({
+                "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": COMPANY, "item": STUDIO_URL},
+                    {"@type": "ListItem", "position": 2, "name": a["name"], "item": BASE + a["slug"] + "/"},
+                    {"@type": "ListItem", "position": 3, "name": g["h1"], "item": url}]})
             page = f"""{head(g["title"], g["description"], image, url, prefix, a["color"], style)}
 <body class="app-page">
 {backdrop()}
@@ -727,7 +731,10 @@ def build_app_page(a):
         "@context": "https://schema.org", "@type": "MobileApplication", "name": a["title"], "description": a["description"],
         "url": url, "image": url + "icon.png", "applicationCategory": a["category"], "operatingSystem": "Android, iOS",
         "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
-    }) + ld(faq_ld(a["faq"]))
+    }) + ld(faq_ld(a["faq"])) + ld({
+        "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": COMPANY, "item": STUDIO_URL},
+            {"@type": "ListItem", "position": 2, "name": a["name"], "item": url}]})
 
     page = f"""{head(a.get("seo_title", a["title"]), a["description"], url + "icon.png", url, prefix, a["color"], style)}
 <body class="app-page" data-particles='{particles}'>

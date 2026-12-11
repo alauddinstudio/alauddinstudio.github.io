@@ -66,6 +66,8 @@ def head(title, desc, url, depth, color, schema):
   <meta property="og:title" content="{E(title)}">
   <meta property="og:description" content="{E(desc)}">
   <meta property="og:url" content="{url}">
+  <meta property="og:image" content="https://alauddinstudio.com/{'zaytun' if color == Z_COLOR else 'alif-garden'}/icon.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="article">
   <link rel="canonical" href="{url}">
   <link rel="icon" href="{up}assets/favicon.png">
