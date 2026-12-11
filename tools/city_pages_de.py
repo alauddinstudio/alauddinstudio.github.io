@@ -217,7 +217,10 @@ def city_page(city, a, now):
         f'<td><span class="pill {d["level"]}">{LEVEL[d["level"]]}</span>{E(day_change(d, now))} '
         f'<span class="muted">{E(change(d["change"]))}</span></td></tr>' for d in days)
     title = f"Luftdruck {name} aktuell: heute & 9-Tage-Prognose"
-    desc = f"Luftdruck in {name} heute und für die nächsten 9 Tage, Stunde für Stunde, in hPa. {meta} Täglich aktualisiert."
+    desc = cp.fit(f"Luftdruck in {name} heute und für die nächsten 9 Tage, Stunde für Stunde, in hPa. {meta} Täglich aktualisiert.",
+                  f"Luftdruck in {name} heute und für die nächsten 9 Tage, Stunde für Stunde. {meta} Täglich aktualisiert.",
+                  f"Luftdruck in {name} heute und für die nächsten 9 Tage, Stunde für Stunde. {meta}",
+                  f"Luftdruck in {name} heute und für die nächsten 9 Tage, Stunde für Stunde, in hPa.")
     pairs = faq(city, a)
     sch = schema(url, title, desc, now,
                  [("Paincast", f"{SITE}paincast/"), ("Luftdruck in Deutschland", f"{SITE}paincast/de/"), (name, url)],
@@ -255,14 +258,14 @@ def city_page(city, a, now):
       <ul class="cities">{others}</ul>
       <p class="src">Daten: MET Norway Locationforecast (CC BY 4.0), zu einer stündlichen Reihe umgerechnet wie in der Paincast-App. Änderungen über 12 Stunden. Stunden nach den ersten {HOURLY_HOURS} kommen aus 6-stündlichen Schritten, deshalb zeigen diese Tage eine Tageszeit statt Uhrzeiten.</p>
 """
-    return cp.head(title, desc, url, "de-DE", sch, depth=3) + body + foot()
+    return cp.head(title, desc, url, "de-DE", sch, depth=3, alternates=[("de-DE", url)]) + body + foot()
 
 
 def hub_page(results, now):
     url = f"{SITE}paincast/de/"
-    title = "Luftdruck heute: aktuelle Werte & 9-Tage-Prognose für Deutschland"
+    title = "Luftdruck heute in Deutschland: 9-Tage-Prognose"
     desc = (f"Luftdruck aktuell und für die nächsten 9 Tage in {len(CITIES)} deutschen Städten, jeden Morgen neu. "
-            "Hier siehst du, wann der nächste starke Druckabfall oder -anstieg kommt.")
+            "Wann kommt der nächste starke Druckabfall oder -anstieg?")
     rows, soon = [], []
     for c in CITIES:
         a = results.get(c["slug"])
@@ -318,7 +321,8 @@ def hub_page(results, now):
       {faq_html(pairs)}
       <p lang="en">In English: <a href="../pressure/">pressure forecast for the US, UK, Canada and Australia</a></p>
 """
-    return cp.head(title, desc, url, "de-DE", sch, depth=2) + body + foot().replace("../../../", "../../")
+    return cp.head(title, desc, url, "de-DE", sch, depth=2,
+                   alternates=[("de-DE", url), ("en", f"{SITE}paincast/pressure/"), ("x-default", f"{SITE}paincast/pressure/")]) + body + foot().replace("../../../", "../../")
 
 
 def main():
