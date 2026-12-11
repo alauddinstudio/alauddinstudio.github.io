@@ -796,8 +796,21 @@ def chart(city, a, short_day=None, title=None, desc=None):
 
 # ---------------------------------------------------------------- pages
 
-def head(title, desc, url, lang, schema, depth=2):
+def fit(*options, limit=160):
+    """The first option that fits in `limit` characters (Google cuts meta text near there).
+    If none fits, the last one is cut at a sentence or word end."""
+    for o in options:
+        if len(o) <= limit:
+            return o
+    o = options[-1][:limit]
+    cut = max(o.rfind(". "), o.rfind(", "), o.rfind(" "))
+    return (o[:cut].rstrip(" ,.") + ".") if cut > 80 else o
+
+
+def head(title, desc, url, lang, schema, depth=2, alternates=()):
+    """alternates: (hreflang, url) pairs, written as <link rel="alternate">; include the page itself."""
     up = "../" * depth
+    alt = "".join(f'\n  <link rel="alternate" hreflang="{h}" href="{u}">' for h, u in alternates)
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -812,7 +825,7 @@ def head(title, desc, url, lang, schema, depth=2):
   <meta property="og:url" content="{url}">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="{url}">
+  <link rel="canonical" href="{url}">{alt}
   <link rel="icon" href="{up}assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -944,15 +957,24 @@ def city_page(city, a, now, p=None, record=None):
     updated = f"{day_text(city, now)}, {when_now}"
     # MET's forecast always reaches 9 days. The past part grows from the saved history.
     if p and p["days"] >= 6:
-        title = f"{name} Barometric Pressure: Today, Last 7 Days & Forecast"
+        title = fit(f"{name} Barometric Pressure: Today, Last 7 Days & Forecast",
+                    f"{name} Barometric Pressure Today & Forecast", limit=60)
     elif p and p["ago24"] is not None:
-        title = f"{name} Barometric Pressure: Today, Last 24 Hours & Forecast"
+        title = fit(f"{name} Barometric Pressure: Today, Last 24 Hours & Forecast",
+                    f"{name} Barometric Pressure Today & Forecast", limit=60)
     else:
-        title = f"{name} Barometric Pressure Today & 9-Day Forecast"
+        title = fit(f"{name} Barometric Pressure Today & 9-Day Forecast",
+                    f"{name} Barometric Pressure Today & Forecast", limit=60)
     past_words = f"the last {'7 days' if p['days'] >= 6 else '24 hours'} and " if p and p["ago24"] is not None else ""
     # Lead with the live number: it is what the searcher wants and it changes every day.
-    desc = (f"Barometric pressure in {full_name(city)} now: {both(city, a['now_hpa'])}, {a['trend']}. "
-            f"Hour by hour for {past_words}the next 9 days. {meta_next} Updated daily.")
+    # Google cuts the description near 160 characters, so drop the least useful parts until it fits.
+    now_part = f"Barometric pressure in {full_name(city)} now: {both(city, a['now_hpa'])}, {a['trend']}."
+    hourly = f"Hour by hour for {past_words}the next 9 days."
+    desc = fit(f"{now_part} {hourly} {meta_next} Updated daily.",
+               f"{now_part} {hourly} {meta_next}",
+               f"{now_part} {meta_next} Updated daily.",
+               f"{now_part} {meta_next}",
+               f"{now_part} Hour by hour for the next 9 days.")
     pairs = faq(city, a)
     if p and p["ago24"] is not None:
         pairs.insert(0, (f"What was the barometric pressure in {name} yesterday?",
@@ -1004,9 +1026,9 @@ def city_page(city, a, now, p=None, record=None):
 
 def hub_page(results, now):
     url = f"{SITE}paincast/pressure/"
-    title = "Barometric Pressure Forecast by City: US, UK, Canada, Australia"
+    title = "Barometric Pressure by City: US, UK, Canada, Australia"
     desc = (f"Free 9-day barometric pressure forecasts for {len(CITIES)} cities in the US, UK, Canada and Australia, "
-            "updated every morning. See when the next big pressure drop or rise comes.")
+            "updated every morning. See when the next big drop or rise comes.")
     sections = []
     for code, country in COUNTRY.items():
         cities = [c for c in CITIES if c["country"] == code]
@@ -1069,15 +1091,15 @@ def hub_page(results, now):
       {faq_html(pairs)}
       <p lang="de">Auf Deutsch: <a href="../de/">Luftdruck heute in Deutschland</a></p>
 """
-    return head(title, desc, url, "en", schema) + body + foot()
+    return head(title, desc, url, "en", schema, alternates=[("en", url), ("de-DE", f"{SITE}paincast/de/"), ("x-default", url)]) + body + foot()
 
 
 def near_me_page(results, now):
     """/paincast/near-me/: finds the closest city page in the browser. The location never leaves the phone."""
     url = f"{SITE}paincast/near-me/"
     title = "Barometric Pressure Near Me: Today & 9-Day Forecast"
-    desc = (f"Find the barometric pressure forecast closest to you: tap once and we open the nearest of our "
-            f"{len(CITIES)} city pages, with today's pressure, the last 24 hours and the next 9 days.")
+    desc = (f"Find the barometric pressure near you: tap once and we open the nearest of our {len(CITIES)} city "
+            "pages, with today's pressure, the last 24 hours and the next 9 days.")
     data = [{"s": c["slug"], "n": full_name(c), "c": c["country"], "a": c["lat"], "o": c["lon"]} for c in CITIES]
     pairs = [
         ("How do I find the barometric pressure near me?",
