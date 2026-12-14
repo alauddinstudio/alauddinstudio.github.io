@@ -1,1 +1,1 @@
-{"android": {"min": 1, "latest": 1}}
+{"android": {"min": 1, "latest": 5}, "notes": {"version": "1.0.1", "en": ["Tap your pet to pat it.", "New Reminder check in Settings finds out why alerts don't arrive.", "After a tough week you can repeat it at the same limit.", "Smoother, lighter animation."]}}
