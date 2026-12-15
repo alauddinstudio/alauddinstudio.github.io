@@ -37,6 +37,13 @@ jobs:
           python3 tools/build.py
           python3 tools/seo_pages.py
 
+      # Old app builds ask about an update again once a day (never a lock):
+      # raises `latest` in <app>/app.json by one. Starts by itself once the
+      # Play Store shows the new build; see the top of tools/update_ask.py.
+      - name: Ask old app builds again (update)
+        continue-on-error: true
+        run: python3 tools/update_ask.py
+
       - name: Commit and publish
         env:
           GH_TOKEN: ${{ github.token }}

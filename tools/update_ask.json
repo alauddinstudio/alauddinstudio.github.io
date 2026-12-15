@@ -1,0 +1,11 @@
+{
+  "paincast": {
+    "package": "com.alauddin.paincast",
+    "dir": "paincast",
+    "wait_for": "1.0.8",
+    "build": 13,
+    "until": "2027-03-31",
+    "live_seen": null,
+    "last_day": null
+  }
+}
