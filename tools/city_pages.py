@@ -846,7 +846,14 @@ def head(title, desc, url, lang, schema, depth=2, alternates=()):
 
 def foot(depth=2):
     up = "../" * depth
-    return f"""    </main>
+    return f"""      <h2>Pressure guides</h2>
+      <ul>
+        <li><a href="{up}paincast/normal-barometric-pressure/">What is normal barometric pressure?</a></li>
+        <li><a href="{up}paincast/barometric-pressure-and-headaches/">Barometric pressure and headaches</a></li>
+        <li><a href="{up}paincast/barometric-pressure-and-joint-pain/">Barometric pressure and joint pain</a></li>
+        <li><a href="{up}paincast/barometric-pressure-and-fibromyalgia/">Barometric pressure and fibromyalgia</a></li>
+      </ul>
+    </main>
   </div>
   <footer class="footer">
     <div class="wrap">
