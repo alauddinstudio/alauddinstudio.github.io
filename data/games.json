@@ -22,12 +22,13 @@
       ]
     },
     "apps_first": [
+      "paincast",
+      "quit-pet",
+      "wrapnest",
       "leafcure",
       "alif-garden",
       "kinring",
-      "zaytun",
-      "paincast",
-      "quit-pet"
+      "zaytun"
     ]
   },
   "games": [
