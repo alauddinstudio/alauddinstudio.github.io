@@ -538,6 +538,17 @@ GUIDE_TEXT = {
         "cta_title": "Know before the pressure changes",
         "cta": "Paincast watches the 9-day barometric pressure forecast for your place and can alert you 24 to 48 hours before big changes. Its one-tap diary lets you see how your own entries line up with the pressure. Weather information, not medical advice.",
     },
+    # Quitkin: a tracking app for adults, not a medical device. Guides only repeat Smokefree.gov / health-service advice.
+    "quit-pet": {
+        "eyebrow": "Quit vaping", "list": "Guides for quitting vaping", "more": "More guides",
+        "cta_title": "Count each puff, and watch your buddy",
+        "cta": "Quitkin counts each puff with one tap, shows your vape-free time and the money you saved, and your buddy's room gets brighter as you cut down. Your log stays on your phone. A tracking app for adults, not medical advice.",
+    },
+    "wrapnest": {
+        "eyebrow": "Gift planning", "list": "Gift planning guides", "more": "More gift guides",
+        "cta_title": "Put every gift on one list",
+        "cta": "Wrapnest keeps everyone on your list, a budget for each person, and what is bought and wrapped. No account, and your lists stay on your phone. Up to 3 people are free.",
+    },
     "alif-garden": {
         "eyebrow": "For parents", "list": "Guides for parents", "more": "More guides for parents",
         "cta_title": "Make letter practice a game",
