@@ -110,7 +110,11 @@ def play(slug=None):
 # ---------------------------------------------------------------- page parts
 
 def foot():
-    return """    </main>
+    return """      <h2>Ratgeber</h2>
+      <ul>
+        <li><a href="../../../paincast/de/normaler-luftdruck-hpa/">Normaler Luftdruck: Was ist hoch, was niedrig?</a></li>
+      </ul>
+    </main>
   </div>
   <footer class="footer">
     <div class="wrap">

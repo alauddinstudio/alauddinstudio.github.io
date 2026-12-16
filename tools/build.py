@@ -107,9 +107,9 @@ def write_seo_files(folder, base, paths, daily=()):
     print("built robots.txt and sitemap.xml for", base)
 
 
-def head(title, desc, image, url, prefix, color, extra="", favicon="favicon.png"):
+def head(title, desc, image, url, prefix, color, extra="", favicon="favicon.png", lang="en"):
     return f"""<!doctype html>
-<html lang="en" class="no-js">
+<html lang="{lang}" class="no-js">
 <head>
   <meta charset="utf-8">
   <script>document.documentElement.className = "js";</script>
@@ -557,7 +557,7 @@ GUIDE_TEXT = {
 }
 
 
-def load_guides(slug):
+def load_guides(slug, lang="en"):
     """content/<app>/<guide>.html: a JSON header between <!--  --> and then the article body.
 
     A guide whose "date" is still in the future is left out. The daily workflow runs this build,
@@ -567,7 +567,7 @@ def load_guides(slug):
     for f in sorted((ROOT / "content" / slug).glob("*.html")):
         meta, body = f.read_text(encoding="utf-8").split("-->", 1)
         g = json.loads(meta.replace("<!--", "", 1))
-        if g["date"] > today:
+        if g["date"] > today or g.get("lang", "en") != lang:
             continue
         g.update(slug=f.stem, body=body.strip())
         out.append(g)
@@ -625,23 +625,36 @@ def city_list(app_slug):
     </section>"""
 
 
+GUIDE_DE = {
+    "paincast": {
+        "more": "Weitere Ratgeber zum Luftdruck",
+        "cta_title": "Wissen, bevor sich der Luftdruck ändert",
+        "cta": "Paincast beobachtet die 9-Tage-Luftdruckprognose für deinen Ort und kann dich 24 bis 48 Stunden vor starken Änderungen hinweisen. Mit dem Ein-Tipp-Tagebuch siehst du, wie deine eigenen Einträge zum Luftdruck passen. Wetterinformation, keine medizinische Beratung.",
+    },
+}
+
+
 def build_guides():
     paths = []
-    for a in APPS:
-        guides = load_guides(a["slug"])
+    for a, lang in [(a, l) for a in APPS for l in ("en", "de")]:
+        guides = load_guides(a["slug"], lang)
+        de = lang == "de"
+        up = "../" if de else ""
         for g in guides:
-            path = f'{a["slug"]}/{g["slug"]}/'
+            path = f'{a["slug"]}/{"de/" if de else ""}{g["slug"]}/'
             url = BASE + path
-            prefix = "../../"
+            prefix = "../../" + up
             image = BASE + path + g["image"] if g.get("image") else BASE + a["slug"] + "/icon.png"
             hero = ""
             if g.get("image"):
                 hero = (f'<figure><img src="{g["image"]}" alt="{E(g["image_alt"])}" width="{g["image_size"][0]}" height="{g["image_size"][1]}">'
                         f'<figcaption>{g["image_credit"]}</figcaption></figure>')
-            words = GUIDE_TEXT[a["slug"]]
-            box = (f'<aside class="guide-cta"><img src="../icon.png" alt="" width="56" height="56"><div><b>{E(words["cta_title"])}</b>'
+            words = GUIDE_DE[a["slug"]] if de else GUIDE_TEXT[a["slug"]]
+            play = play_url(a, ("de-" if de else "") + g["slug"]) + ("&hl=de" if de else "")
+            btn = f'{a["name"]} bei Google Play' if de else f'Get {a["name"]} on Google Play'
+            box = (f'<aside class="guide-cta"><img src="{up}../icon.png" alt="" width="56" height="56"><div><b>{E(words["cta_title"])}</b>'
                    f'<p>{E(words["cta"])}</p>'
-                   f'<a class="btn" href="{play_url(a, g["slug"])}" target="_blank" rel="noopener">{PLAY_ICON} Get {E(a["name"])} on Google Play</a></div></aside>')
+                   f'<a class="btn" href="{play}" target="_blank" rel="noopener">{PLAY_ICON} {E(btn)}</a></div></aside>')
             faq = "".join(f'<details class="faq"><summary>{E(q)}</summary><p>{E(x)}</p></details>' for q, x in g["faq"])
             sources = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{E(t)}</a></li>' for t, u in g["sources"])
             others = "".join(f'<li><a href="../{o["slug"]}/">{E(o["h1"])}</a></li>' for o in guides if o is not g)
@@ -656,21 +669,21 @@ def build_guides():
                     {"@type": "ListItem", "position": 1, "name": COMPANY, "item": STUDIO_URL},
                     {"@type": "ListItem", "position": 2, "name": a["name"], "item": BASE + a["slug"] + "/"},
                     {"@type": "ListItem", "position": 3, "name": g["h1"], "item": url}]})
-            page = f"""{head(g["title"], g["description"], image, url, prefix, a["color"], style)}
+            page = f"""{head(g["title"], g["description"], image, url, prefix, a["color"], style, lang=lang)}
 <body class="app-page">
 {backdrop()}
   <div class="wrap">
-{topbar(prefix, f'<a href="../">{E(a["name"])}</a><a href="../#guides">All guides</a>', COMPANY, studio_mark(prefix))}
+{topbar(prefix, f'<a href="{up}../">{E(a["name"])}</a><a href="{up}../#guides">{"Alle Ratgeber" if de else "All guides"}</a>', COMPANY, studio_mark(prefix))}
     <article class="guide">
       <h1>{E(g["h1"])}</h1>
-      <p class="updated">Updated {g["updated_text"]}</p>
+      <p class="updated">{"Aktualisiert" if de else "Updated"} {g["updated_text"]}</p>
       <p class="answer">{g["answer"]}</p>
       {hero}
       {g["body"]}
       {box}
-      <h2>Questions and answers</h2>
+      <h2>{"Fragen und Antworten" if de else "Questions and answers"}</h2>
       <div class="faqs">{faq}</div>
-      <h2>Sources</h2>
+      <h2>{"Quellen" if de else "Sources"}</h2>
       <ul>{sources}</ul>
       {f'<h2>{words["more"]}</h2>{chr(10)}      <ul>{others}</ul>' if others else ""}
     </article>
