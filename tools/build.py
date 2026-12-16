@@ -212,7 +212,7 @@ def build_home():
         f'<div><b>{E(g["name"])}</b><a href="{policy(g, "privacy")}">Privacy</a><a href="{policy(g, "support")}">Support</a></div>'
         for g in GAMES
     )
-    page = f"""{head(f"Cozy games by {COMPANY}", "Small, gentle idle games with cute critters. Bees, bakeries, blossoms, fluffy sheep and more.", BASE + "assets/og-games.png", BASE + "games/", "../", "#FFF6E6")}
+    page = f"""{head(f"Cozy games by {COMPANY}", "Small, gentle idle games with cute critters. Bees, bakeries, blossoms, fluffy sheep and more.", BASE + "assets/og-games.png", BASE + "games/", "../", "#FFF6E6", extra=ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Cozy games by {COMPANY}", "url": BASE + "games/", "isPartOf": {"@type": "WebSite", "name": COMPANY, "url": BASE}, "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": g["name"], "url": BASE + g["slug"] + "/"} for i, g in enumerate(GAMES)]}}))}
 <body data-particles='["🐝","🌸","🥐","🫧","❄️","🧶","🍃","✨"]'>
 {backdrop()}
   <div class="wrap">
