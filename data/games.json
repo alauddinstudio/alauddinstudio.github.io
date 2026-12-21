@@ -1224,6 +1224,104 @@
       ],
       "shots": 5,
       "dark_shots": false
+    },
+    {
+      "slug": "toolbill",
+      "name": "Toolbill",
+      "title": "Toolbill: Estimate Maker",
+      "description": "Toolbill is an estimate maker for contractors, handymen and cleaners. Make an estimate, invoice and receipt on your phone in 1 minute, with no login.",
+      "category": "BusinessApplication",
+      "pkg": "com.alauddin.toolbill",
+      "status": "soon",
+      "tagline": "Send a price in 1 minute, then turn it into an invoice and a receipt.",
+      "highlights": [
+        "🧾 Estimate, invoice & receipt",
+        "⚡ Ready in 1 minute",
+        "📴 Works offline, no login"
+      ],
+      "color": "#E8590C",
+      "color2": "#F7A05C",
+      "tag": "Estimate, invoice & receipt",
+      "lead": "Need to send a price fast? Make an estimate on your phone in 1 minute, turn it into an invoice with one tap, then into a receipt when you get paid.",
+      "particles": [
+        "🧾",
+        "✨"
+      ],
+      "bg": "#FFF4EA",
+      "features": [
+        [
+          "🧾",
+          "One app, three documents",
+          "Make an estimate, turn it into an invoice, then a receipt when you get paid."
+        ],
+        [
+          "⚡",
+          "Saved as you type",
+          "No save button, nothing lost."
+        ],
+        [
+          "📴",
+          "Works offline",
+          "The PDF is made on your phone, even with no internet."
+        ],
+        [
+          "🔧",
+          "Made for your trade",
+          "Ready jobs for plumbers, electricians, cleaners, handymen, painters, gardeners and builders."
+        ],
+        [
+          "💰",
+          "See what's owed",
+          "With Premium, see every client who still owes you, at a glance."
+        ],
+        [
+          "🌍",
+          "Eight languages",
+          "English, Deutsch, Français, Español, Português, 日本語, 한국어, 繁體中文."
+        ]
+      ],
+      "steps": [
+        [
+          "Add the job",
+          "Type the client's name and tap the jobs."
+        ],
+        [
+          "Send the PDF",
+          "By email, text, WhatsApp, or print it."
+        ],
+        [
+          "Get paid",
+          "Tap Mark paid. The receipt is ready to send."
+        ]
+      ],
+      "faq": [
+        [
+          "What is free and what is Premium?",
+          "Free: 3 jobs, each from estimate to invoice to receipt. Premium adds no document limit, your logo and signature on every PDF, no \"Made with Toolbill\" line, and a list of what clients still owe."
+        ],
+        [
+          "Where is my data?",
+          "Your documents and clients stay on your phone; there is no account. See the <a href=\"privacy.html\">Privacy Policy</a>."
+        ],
+        [
+          "How do I cancel my subscription?",
+          "<b>Android:</b> Google Play → profile icon → Payments &amp; subscriptions → Subscriptions → Toolbill → Cancel.<br><b>iPhone:</b> Settings → your name → Subscriptions → Toolbill → Cancel Subscription.<br>Cancel at least 24 hours before the end of the period to avoid the next charge. Deleting the app does not cancel the subscription."
+        ],
+        [
+          "I bought Premium but the app still asks me to pay.",
+          "Open Settings and tap <b>Restore</b>, using the same Google account or Apple ID you paid with. If that does not help, email us."
+        ],
+        [
+          "How do I get a refund?",
+          "Payments are handled by Google and Apple, so refunds are too. Android: Google Play → Payments &amp; subscriptions → Budget &amp; history. iPhone: <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>."
+        ],
+        [
+          "Does Toolbill file taxes or send e-invoices?",
+          "No. Toolbill makes PDF estimates, invoices and receipts for your own use. It does not file taxes or send official e-invoices to a tax office."
+        ]
+      ],
+      "shots": 6,
+      "dark_shots": false
     }
   ]
 }
