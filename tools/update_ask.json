@@ -2,10 +2,10 @@
   "paincast": {
     "package": "com.alauddin.paincast",
     "dir": "paincast",
-    "wait_for": "1.0.8",
+    "wait_for": "1.0.10",
     "build": 13,
     "until": "2027-03-31",
-    "live_seen": "2026-12-16",
+    "live_seen": null,
     "last_day": "2026-12-21"
   }
 }
