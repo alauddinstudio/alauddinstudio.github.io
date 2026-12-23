@@ -1,0 +1,44 @@
+# Every 3 hours: a game whose new version shows on the Play Store gets its
+# `new_build` in data/games.json, so old builds see the update card.
+# Only games with a "next" entry are checked; see the top of tools/game_live.py.
+# (A push made with GITHUB_TOKEN does not start a Pages build by itself.)
+name: Game live check
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: game-live
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check Play Store
+        run: python3 tools/game_live.py
+
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/games.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Game live on Play: new_build set ($(date -u +%Y-%m-%d))"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
