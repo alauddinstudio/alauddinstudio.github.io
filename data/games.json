@@ -487,49 +487,49 @@
         "version": "1.0.1",
         "build": 9,
         "en": [
-          "Gentler notifications",
-          "Send us feedback right in the game",
-          "Small fixes"
+          "Snowy Winter: the holiday event runs to 31 January",
+          "New Year fireworks, a Snowy Owl and the Northern Lights",
+          "New: the Farm Bundle and packs to support the game"
         ],
         "es": [
-          "Notificaciones más suaves",
-          "Envíanos tu opinión desde el juego",
-          "Pequeñas correcciones"
+          "Invierno Nevado: el evento dura hasta el 31 de enero",
+          "Fuegos de Año Nuevo, un Búho Nival y la Aurora Boreal",
+          "Nuevo: el Lote de la Granja y packs para apoyar el juego"
         ],
         "pt": [
-          "Notificações mais suaves",
-          "Envie sua opinião direto do jogo",
-          "Pequenas correções"
+          "Inverno Nevado: o evento vai até 31 de janeiro",
+          "Fogos de Ano Novo, uma Coruja-das-neves e a Aurora Boreal",
+          "Novo: o Pacote da Fazenda e pacotes para apoiar o jogo"
         ],
         "de": [
-          "Sanftere Benachrichtigungen",
-          "Feedback direkt im Spiel senden",
-          "Kleine Fehlerbehebungen"
+          "Schneewinter: das Event läuft bis 31. Januar",
+          "Neujahrsfeuerwerk, Schneeeule und Polarlicht",
+          "Neu: das Hofpaket und Pakete, um das Spiel zu unterstützen"
         ],
         "fr": [
-          "Notifications plus douces",
-          "Donnez votre avis depuis le jeu",
-          "Petites corrections"
+          "Hiver Enneigé : l'événement dure jusqu'au 31 janvier",
+          "Feux du Nouvel An, une Chouette des neiges et les Aurores boréales",
+          "Nouveau : le Lot de la Ferme et des packs pour soutenir le jeu"
         ],
         "ja": [
-          "やさしい通知",
-          "ゲームの中からご意見を送れます",
-          "細かな修正"
+          "雪の冬：イベントが1月31日まで続きます",
+          "新年の花火、シロフクロウ、オーロラ",
+          "新しくファームパックと応援パック"
         ],
         "ko": [
-          "더 부드러운 알림",
-          "게임 안에서 바로 의견 보내기",
-          "작은 버그 수정"
+          "눈 내리는 겨울: 이벤트가 1월 31일까지",
+          "새해 불꽃놀이, 흰올빼미, 오로라",
+          "새로운 농장 꾸러미와 응원 팩"
         ],
         "zh": [
-          "更温和的通知",
-          "在游戏里直接发送反馈",
-          "一些小修复"
+          "雪之冬季：活动延长到1月31日",
+          "新年烟火、雪鸮和北极光",
+          "新增农场礼包和支持游戏的礼包"
         ]
       },
       "next": {
-        "version": "1.0.1",
-        "build": 9
+        "version": "1.0.2",
+        "build": 10
       }
     },
     {
