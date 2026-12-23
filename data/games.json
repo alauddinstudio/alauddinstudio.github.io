@@ -1232,7 +1232,7 @@
       "description": "Toolbill is an estimate maker for contractors, handymen and cleaners. Make an estimate, invoice and receipt on your phone in 1 minute, with no login.",
       "category": "BusinessApplication",
       "pkg": "com.alauddin.toolbill",
-      "status": "soon",
+      "status": "live",
       "tagline": "Send a price in 1 minute, then turn it into an invoice and a receipt.",
       "highlights": [
         "🧾 Estimate, invoice & receipt",
