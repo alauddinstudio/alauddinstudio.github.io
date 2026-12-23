@@ -143,10 +143,7 @@
           "在游戏里直接发送反馈"
         ]
       },
-      "next": {
-        "version": "1.0.1",
-        "build": 9
-      }
+      "new_build": 9
     },
     {
       "slug": "bakery",
@@ -251,10 +248,7 @@
           "在游戏里直接发送反馈"
         ]
       },
-      "next": {
-        "version": "1.0.1",
-        "build": 9
-      }
+      "new_build": 9
     },
     {
       "slug": "flower",
@@ -419,10 +413,7 @@
           "一些小修复"
         ]
       },
-      "next": {
-        "version": "1.0.1",
-        "build": 6
-      }
+      "new_build": 6
     },
     {
       "slug": "sheep",
@@ -484,8 +475,8 @@
         ]
       ],
       "notes": {
-        "version": "1.0.1",
-        "build": 9,
+        "version": "1.0.2",
+        "build": 10,
         "en": [
           "Snowy Winter: the holiday event runs to 31 January",
           "New Year fireworks, a Snowy Owl and the Northern Lights",
@@ -527,10 +518,7 @@
           "新增农场礼包和支持游戏的礼包"
         ]
       },
-      "next": {
-        "version": "1.0.2",
-        "build": 10
-      }
+      "new_build": 10
     },
     {
       "slug": "wooltree",
@@ -635,10 +623,7 @@
           "一些小修复"
         ]
       },
-      "next": {
-        "version": "1.0.1",
-        "build": 10
-      }
+      "new_build": 10
     },
     {
       "slug": "caravan",
@@ -743,10 +728,7 @@
           "在游戏里直接发送反馈"
         ]
       },
-      "next": {
-        "version": "1.0.1",
-        "build": 4
-      }
+      "new_build": 4
     }
   ],
   "apps": [
