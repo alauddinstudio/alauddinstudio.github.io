@@ -1,5 +1,5 @@
 {
-  "_help": "status: testing | live | soon. After editing run: python tools/build.py. It also builds the Alauddin Studio home from games and apps. App pages are built from the apps list too. Apps: test_link = Play test opt-in link (Download for Android before live); ios = App Store numeric ID. site.studio_first / site.apps_first set the order on the home page (release order).",
+  "_help": "status: testing | live | soon. After editing run: python tools/build.py. It also builds the Alauddin Studio home from games and apps. App pages are built from the apps list too. Apps: test_link = Play test opt-in link (Download for Android before live); ios = App Store numeric ID. site.studio_first / site.apps_first set the order on the home page (release order). Games: at each release add \"next\": {\"version\", \"build\"} and \"notes\"; tools/game_live.py (Action game-live.yml, every 3 hours) sets new_build by itself once Play shows that version. Never set new_build by hand; min_build stays a hand decision (cozy-idle-games/docs/how_to/game_update.md).",
   "site": {
     "company": "Alauddin Studio",
     "email": "hello@alauddinstudio.com",
@@ -90,7 +90,63 @@
           "Does Honey Bee Idle work offline?",
           "Yes. Your progress is saved on your phone and the game plays without internet. Ads and purchases need a connection."
         ]
-      ]
+      ],
+      "notes": {
+        "version": "1.0.1",
+        "build": 9,
+        "en": [
+          "A snowy meadow all January",
+          "New Winter Pack and Supporter packs",
+          "Gentler notifications",
+          "Send us feedback right in the game"
+        ],
+        "es": [
+          "Un prado nevado todo enero",
+          "Nuevo Paquete de Invierno y paquetes de apoyo",
+          "Notificaciones más suaves",
+          "Envíanos tu opinión desde el juego"
+        ],
+        "pt": [
+          "Um prado com neve o mês de janeiro inteiro",
+          "Novo Pacote de Inverno e pacotes de apoio",
+          "Notificações mais suaves",
+          "Envie sua opinião direto do jogo"
+        ],
+        "de": [
+          "Eine verschneite Wiese den ganzen Januar",
+          "Neues Winterpaket und Unterstützer-Pakete",
+          "Sanftere Benachrichtigungen",
+          "Feedback direkt im Spiel senden"
+        ],
+        "fr": [
+          "Une prairie enneigée tout janvier",
+          "Nouveau Pack Hiver et packs de soutien",
+          "Notifications plus douces",
+          "Donnez votre avis depuis le jeu"
+        ],
+        "ja": [
+          "1月いっぱい雪の草原",
+          "ウィンターパックとサポーターパック",
+          "やさしい通知",
+          "ゲームの中からご意見を送れます"
+        ],
+        "ko": [
+          "1월 내내 눈 덮인 초원",
+          "새 겨울 팩과 서포터 팩",
+          "더 부드러운 알림",
+          "게임 안에서 바로 의견 보내기"
+        ],
+        "zh": [
+          "整个一月的雪中草地",
+          "全新冬季礼包和支持者礼包",
+          "更温和的通知",
+          "在游戏里直接发送反馈"
+        ]
+      },
+      "next": {
+        "version": "1.0.1",
+        "build": 9
+      }
     },
     {
       "slug": "bakery",
@@ -150,7 +206,55 @@
           "Can I play Cozy Bakery Idle without internet?",
           "Yes. Your bakery is saved on your phone. Ads and purchases need a connection."
         ]
-      ]
+      ],
+      "notes": {
+        "version": "1.0.1",
+        "build": 9,
+        "en": [
+          "A thank-you gift after every purchase",
+          "Gentler notifications",
+          "Send us feedback right in the game"
+        ],
+        "es": [
+          "Un regalo de agradecimiento tras cada compra",
+          "Notificaciones más suaves",
+          "Envíanos tu opinión desde el juego"
+        ],
+        "pt": [
+          "Um presente de agradecimento após cada compra",
+          "Notificações mais suaves",
+          "Envie sua opinião direto do jogo"
+        ],
+        "de": [
+          "Ein Dankeschön-Geschenk nach jedem Kauf",
+          "Sanftere Benachrichtigungen",
+          "Feedback direkt im Spiel senden"
+        ],
+        "fr": [
+          "Un cadeau de remerciement après chaque achat",
+          "Notifications plus douces",
+          "Donnez votre avis depuis le jeu"
+        ],
+        "ja": [
+          "購入のあとにお礼のプレゼント",
+          "やさしい通知",
+          "ゲームの中からご意見を送れます"
+        ],
+        "ko": [
+          "구매할 때마다 감사 선물",
+          "더 부드러운 알림",
+          "게임 안에서 바로 의견 보내기"
+        ],
+        "zh": [
+          "每次购买后都有感谢礼物",
+          "更温和的通知",
+          "在游戏里直接发送反馈"
+        ]
+      },
+      "next": {
+        "version": "1.0.1",
+        "build": 9
+      }
     },
     {
       "slug": "flower",
@@ -270,7 +374,55 @@
           "Does Pet Salon Idle need internet?",
           "No, you can play offline. Ads and purchases need a connection."
         ]
-      ]
+      ],
+      "notes": {
+        "version": "1.0.1",
+        "build": 6,
+        "en": [
+          "Gentler notifications",
+          "Send us feedback right in the game",
+          "Small fixes"
+        ],
+        "es": [
+          "Notificaciones más suaves",
+          "Envíanos tu opinión desde el juego",
+          "Pequeñas correcciones"
+        ],
+        "pt": [
+          "Notificações mais suaves",
+          "Envie sua opinião direto do jogo",
+          "Pequenas correções"
+        ],
+        "de": [
+          "Sanftere Benachrichtigungen",
+          "Feedback direkt im Spiel senden",
+          "Kleine Fehlerbehebungen"
+        ],
+        "fr": [
+          "Notifications plus douces",
+          "Donnez votre avis depuis le jeu",
+          "Petites corrections"
+        ],
+        "ja": [
+          "やさしい通知",
+          "ゲームの中からご意見を送れます",
+          "細かな修正"
+        ],
+        "ko": [
+          "더 부드러운 알림",
+          "게임 안에서 바로 의견 보내기",
+          "작은 버그 수정"
+        ],
+        "zh": [
+          "更温和的通知",
+          "在游戏里直接发送反馈",
+          "一些小修复"
+        ]
+      },
+      "next": {
+        "version": "1.0.1",
+        "build": 6
+      }
     },
     {
       "slug": "sheep",
@@ -330,7 +482,55 @@
           "Can I play Sheep Merge offline?",
           "Yes. Your board is saved on your phone. Ads and purchases need a connection."
         ]
-      ]
+      ],
+      "notes": {
+        "version": "1.0.1",
+        "build": 9,
+        "en": [
+          "Gentler notifications",
+          "Send us feedback right in the game",
+          "Small fixes"
+        ],
+        "es": [
+          "Notificaciones más suaves",
+          "Envíanos tu opinión desde el juego",
+          "Pequeñas correcciones"
+        ],
+        "pt": [
+          "Notificações mais suaves",
+          "Envie sua opinião direto do jogo",
+          "Pequenas correções"
+        ],
+        "de": [
+          "Sanftere Benachrichtigungen",
+          "Feedback direkt im Spiel senden",
+          "Kleine Fehlerbehebungen"
+        ],
+        "fr": [
+          "Notifications plus douces",
+          "Donnez votre avis depuis le jeu",
+          "Petites corrections"
+        ],
+        "ja": [
+          "やさしい通知",
+          "ゲームの中からご意見を送れます",
+          "細かな修正"
+        ],
+        "ko": [
+          "더 부드러운 알림",
+          "게임 안에서 바로 의견 보내기",
+          "작은 버그 수정"
+        ],
+        "zh": [
+          "更温和的通知",
+          "在游戏里直接发送反馈",
+          "一些小修复"
+        ]
+      },
+      "next": {
+        "version": "1.0.1",
+        "build": 9
+      }
     },
     {
       "slug": "wooltree",
@@ -390,7 +590,55 @@
           "Does Wool Tree Idle work without internet?",
           "Yes. Your farm is saved on your phone. Ads and purchases need a connection."
         ]
-      ]
+      ],
+      "notes": {
+        "version": "1.0.1",
+        "build": 10,
+        "en": [
+          "Gentler notifications",
+          "Send us feedback right in the game",
+          "Small fixes"
+        ],
+        "es": [
+          "Notificaciones más suaves",
+          "Envíanos tu opinión desde el juego",
+          "Pequeñas correcciones"
+        ],
+        "pt": [
+          "Notificações mais suaves",
+          "Envie sua opinião direto do jogo",
+          "Pequenas correções"
+        ],
+        "de": [
+          "Sanftere Benachrichtigungen",
+          "Feedback direkt im Spiel senden",
+          "Kleine Fehlerbehebungen"
+        ],
+        "fr": [
+          "Notifications plus douces",
+          "Donnez votre avis depuis le jeu",
+          "Petites corrections"
+        ],
+        "ja": [
+          "やさしい通知",
+          "ゲームの中からご意見を送れます",
+          "細かな修正"
+        ],
+        "ko": [
+          "더 부드러운 알림",
+          "게임 안에서 바로 의견 보내기",
+          "작은 버그 수정"
+        ],
+        "zh": [
+          "更温和的通知",
+          "在游戏里直接发送反馈",
+          "一些小修复"
+        ]
+      },
+      "next": {
+        "version": "1.0.1",
+        "build": 10
+      }
     },
     {
       "slug": "caravan",
@@ -450,7 +698,55 @@
           "Does it work without internet?",
           "Yes. Maps, towns and rivers are inside the app. Reward videos and purchases need internet."
         ]
-      ]
+      ],
+      "notes": {
+        "version": "1.0.1",
+        "build": 4,
+        "en": [
+          "A thank-you gift after every purchase",
+          "Gentler notifications",
+          "Send us feedback right in the game"
+        ],
+        "es": [
+          "Un regalo de agradecimiento tras cada compra",
+          "Notificaciones más suaves",
+          "Envíanos tu opinión desde el juego"
+        ],
+        "pt": [
+          "Um presente de agradecimento após cada compra",
+          "Notificações mais suaves",
+          "Envie sua opinião direto do jogo"
+        ],
+        "de": [
+          "Ein Dankeschön-Geschenk nach jedem Kauf",
+          "Sanftere Benachrichtigungen",
+          "Feedback direkt im Spiel senden"
+        ],
+        "fr": [
+          "Un cadeau de remerciement après chaque achat",
+          "Notifications plus douces",
+          "Donnez votre avis depuis le jeu"
+        ],
+        "ja": [
+          "購入のあとにお礼のプレゼント",
+          "やさしい通知",
+          "ゲームの中からご意見を送れます"
+        ],
+        "ko": [
+          "구매할 때마다 감사 선물",
+          "더 부드러운 알림",
+          "게임 안에서 바로 의견 보내기"
+        ],
+        "zh": [
+          "每次购买后都有感谢礼物",
+          "更温和的通知",
+          "在游戏里直接发送反馈"
+        ]
+      },
+      "next": {
+        "version": "1.0.1",
+        "build": 4
+      }
     }
   ],
   "apps": [
