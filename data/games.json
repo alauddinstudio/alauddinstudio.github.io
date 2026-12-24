@@ -143,11 +143,7 @@
           "在游戏里直接发送反馈"
         ]
       },
-      "new_build": 9,
-      "next": {
-        "version": "1.0.2",
-        "build": 10
-      }
+      "new_build": 10
     },
     {
       "slug": "bakery",
@@ -252,11 +248,7 @@
           "新增面包师礼包和支持游戏的礼包"
         ]
       },
-      "new_build": 9,
-      "next": {
-        "version": "1.0.3",
-        "build": 11
-      }
+      "new_build": 11
     },
     {
       "slug": "flower",
@@ -631,11 +623,7 @@
           "新增温馨小屋礼包和支持游戏的礼包"
         ]
       },
-      "new_build": 10,
-      "next": {
-        "version": "1.0.3",
-        "build": 12
-      }
+      "new_build": 12
     },
     {
       "slug": "caravan",
