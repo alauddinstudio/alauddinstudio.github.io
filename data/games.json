@@ -92,58 +92,62 @@
         ]
       ],
       "notes": {
-        "version": "1.0.1",
-        "build": 9,
+        "version": "1.0.2",
+        "build": 10,
         "en": [
-          "A snowy meadow all January",
+          "Snowy Winter is here now, until 31 January",
           "New Winter Pack and Supporter packs",
           "Gentler notifications",
           "Send us feedback right in the game"
         ],
         "es": [
-          "Un prado nevado todo enero",
+          "El invierno nevado ya llegó, hasta el 31 de enero",
           "Nuevo Paquete de Invierno y paquetes de apoyo",
           "Notificaciones más suaves",
           "Envíanos tu opinión desde el juego"
         ],
         "pt": [
-          "Um prado com neve o mês de janeiro inteiro",
+          "O Inverno de Neve já chegou, até 31 de janeiro",
           "Novo Pacote de Inverno e pacotes de apoio",
           "Notificações mais suaves",
           "Envie sua opinião direto do jogo"
         ],
         "de": [
-          "Eine verschneite Wiese den ganzen Januar",
+          "Der verschneite Winter ist jetzt da, bis 31. Januar",
           "Neues Winterpaket und Unterstützer-Pakete",
           "Sanftere Benachrichtigungen",
           "Feedback direkt im Spiel senden"
         ],
         "fr": [
-          "Une prairie enneigée tout janvier",
+          "L'Hiver Enneigé est là, jusqu'au 31 janvier",
           "Nouveau Pack Hiver et packs de soutien",
           "Notifications plus douces",
           "Donnez votre avis depuis le jeu"
         ],
         "ja": [
-          "1月いっぱい雪の草原",
+          "「雪の冬」が今日から1月31日まで",
           "ウィンターパックとサポーターパック",
           "やさしい通知",
           "ゲームの中からご意見を送れます"
         ],
         "ko": [
-          "1월 내내 눈 덮인 초원",
+          "눈 내리는 겨울이 지금부터 1월 31일까지",
           "새 겨울 팩과 서포터 팩",
           "더 부드러운 알림",
           "게임 안에서 바로 의견 보내기"
         ],
         "zh": [
-          "整个一月的雪中草地",
+          "白雪冬日现已开启，持续到1月31日",
           "全新冬季礼包和支持者礼包",
           "更温和的通知",
           "在游戏里直接发送反馈"
         ]
       },
-      "new_build": 9
+      "new_build": 9,
+      "next": {
+        "version": "1.0.2",
+        "build": 10
+      }
     },
     {
       "slug": "bakery",
@@ -205,53 +209,53 @@
         ]
       ],
       "notes": {
-        "version": "1.0.2",
-        "build": 10,
+        "version": "1.0.3",
+        "build": 11,
         "en": [
-          "Snowy Winter, 1–31 January: snow and New Year fireworks",
+          "Snowy Winter, now until 31 January: snow and New Year fireworks",
           "New: the Frost Snowflake Apron and the Winter Pack with the Snow Hat",
           "New: the Baker's Bundle and packs to support the game"
         ],
         "es": [
-          "Invierno Nevado, del 1 al 31 de enero: nieve y fuegos de Año Nuevo",
+          "Invierno Nevado, desde ya hasta el 31 de enero: nieve y fuegos de Año Nuevo",
           "Nuevo: el Delantal Escarcha de Copos y el Pack de Invierno con el Gorro de Nieve",
           "Nuevo: el Paquete del Panadero y packs para apoyar el juego"
         ],
         "pt": [
-          "Inverno de Neve, de 1 a 31 de janeiro: neve e fogos de Ano Novo",
+          "Inverno de Neve, de agora até 31 de janeiro: neve e fogos de Ano Novo",
           "Novo: o Avental Geada de Flocos e o Pacote de Inverno com o Gorro de Neve",
           "Novo: o Pacote do Padeiro e pacotes para apoiar o jogo"
         ],
         "de": [
-          "Verschneiter Winter, 1.–31. Januar: Schnee und Silvesterfeuerwerk",
+          "Verschneiter Winter, ab jetzt bis 31. Januar: Schnee und Silvesterfeuerwerk",
           "Neu: die Frost-Schneeflockenschürze und das Winterpaket mit der Schneemütze",
           "Neu: das Bäcker-Paket und Pakete, um das Spiel zu unterstützen"
         ],
         "fr": [
-          "Hiver Enneigé, du 1er au 31 janvier : neige et feu d'artifice du Nouvel An",
+          "Hiver Enneigé, dès maintenant jusqu'au 31 janvier : neige et feu d'artifice du Nouvel An",
           "Nouveau : le Tablier Givre à Flocons et le Pack Hiver avec le Bonnet de Neige",
           "Nouveau : le Pack du Boulanger et des packs pour soutenir le jeu"
         ],
         "ja": [
-          "1月1日〜31日は「雪の冬」：雪とお正月の花火",
+          "今日から1月31日まで「雪の冬」：雪とお正月の花火",
           "新しくフロストエプロンとスノーハット付きのウィンターパック",
           "新しくパン屋さんセットと応援パック"
         ],
         "ko": [
-          "1월 1일~31일 눈 내리는 겨울: 눈과 새해 불꽃놀이",
+          "지금부터 1월 31일까지 눈 내리는 겨울: 눈과 새해 불꽃놀이",
           "새로운 눈송이 서리 앞치마와 눈 모자가 든 겨울 팩",
           "새로운 제빵사 번들과 응원 팩"
         ],
         "zh": [
-          "1月1日至31日白雪冬日：下雪和新年烟花",
+          "即日起至1月31日白雪冬日：下雪和新年烟花",
           "新增雪花霜雪围裙和附雪花毛帽的冬季礼包",
           "新增面包师礼包和支持游戏的礼包"
         ]
       },
       "new_build": 9,
       "next": {
-        "version": "1.0.2",
-        "build": 10
+        "version": "1.0.3",
+        "build": 11
       }
     },
     {
@@ -584,53 +588,53 @@
         ]
       ],
       "notes": {
-        "version": "1.0.2",
-        "build": 11,
+        "version": "1.0.3",
+        "build": 12,
         "en": [
-          "Snowy Winter, 1–31 January: Northern Lights and New Year fireworks",
+          "Snowy Winter, now until 31 January: Northern Lights and New Year fireworks",
           "New: the Frost Scarf and the Winter Pack with the Snow Hat",
           "New: the Cozy Cabin Bundle and packs to support the game"
         ],
         "es": [
-          "Invierno Nevado, del 1 al 31 de enero: Aurora Boreal y fuegos de Año Nuevo",
+          "Invierno Nevado, desde ya hasta el 31 de enero: Aurora Boreal y fuegos de Año Nuevo",
           "Nuevo: la Bufanda Escarcha y el Pack de Invierno con el Gorro de Nieve",
           "Nuevo: el Lote Cabaña Acogedora y packs para apoyar el juego"
         ],
         "pt": [
-          "Inverno de Neve, de 1 a 31 de janeiro: Aurora Boreal e fogos de Ano Novo",
+          "Inverno de Neve, de agora até 31 de janeiro: Aurora Boreal e fogos de Ano Novo",
           "Novo: o Cachecol Geada e o Pacote de Inverno com o Gorro de Neve",
           "Novo: o Pacote Cabana Aconchegante e pacotes para apoiar o jogo"
         ],
         "de": [
-          "Verschneiter Winter, 1.–31. Januar: Polarlicht und Silvesterfeuerwerk",
+          "Verschneiter Winter, ab jetzt bis 31. Januar: Polarlicht und Silvesterfeuerwerk",
           "Neu: der Frostschal und das Winterpaket mit der Schneemütze",
           "Neu: das Hütten-Paket und Pakete, um das Spiel zu unterstützen"
         ],
         "fr": [
-          "Hiver Enneigé, du 1er au 31 janvier : aurores boréales et feu d'artifice du Nouvel An",
+          "Hiver Enneigé, dès maintenant jusqu'au 31 janvier : aurores boréales et feu d'artifice du Nouvel An",
           "Nouveau : l'Écharpe Givre et le Pack Hiver avec le Bonnet de Neige",
           "Nouveau : le Pack Chalet Douillet et des packs pour soutenir le jeu"
         ],
         "ja": [
-          "1月1日〜31日は「雪の冬」：オーロラとお正月の花火",
+          "今日から1月31日まで「雪の冬」：オーロラとお正月の花火",
           "新しくフロストマフラーとスノーハット付きのウィンターパック",
           "新しくコージーキャビンセットと応援パック"
         ],
         "ko": [
-          "1월 1일~31일 눈 내리는 겨울: 오로라와 새해 불꽃놀이",
+          "지금부터 1월 31일까지 눈 내리는 겨울: 오로라와 새해 불꽃놀이",
           "새로운 서리 목도리와 눈 모자가 든 겨울 팩",
           "새로운 아늑한 오두막 번들과 응원 팩"
         ],
         "zh": [
-          "1月1日至31日白雪冬日：北极光和新年烟花",
+          "即日起至1月31日白雪冬日：北极光和新年烟花",
           "新增霜雪围巾和附雪花毛帽的冬季礼包",
           "新增温馨小屋礼包和支持游戏的礼包"
         ]
       },
       "new_build": 10,
       "next": {
-        "version": "1.0.2",
-        "build": 11
+        "version": "1.0.3",
+        "build": 12
       }
     },
     {
