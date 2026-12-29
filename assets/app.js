@@ -135,6 +135,7 @@
     box.className = "lightbox";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Screenshot");
     box.innerHTML = '<img alt=""><button class="lb-close" type="button" aria-label="Close">×</button>' +
       '<button class="lb-prev" type="button" aria-label="Previous">‹</button><button class="lb-next" type="button" aria-label="Next">›</button>' +
       '<div class="lb-count"></div>';
