@@ -564,6 +564,16 @@ GUIDE_TEXT = {
         "cta_title": "Put every gift on one list",
         "cta": "Wrapnest keeps everyone on your list, a budget for each person, and what is bought and wrapped. No account, and your lists stay on your phone. Up to 3 people are free.",
     },
+    "kinring": {
+        "eyebrow": "Family time", "list": "Guides for staying close", "more": "More guides",
+        "cta_title": "See the number for your own parents",
+        "cta": "Kinring shows about how many more times you may see Mom or Dad, and a quiet daily nudge tells you who needs your time today. Free for one person, and your family list stays on your phone.",
+    },
+    "toolbill": {
+        "eyebrow": "For tradespeople", "list": "Estimate and invoice guides", "more": "More guides",
+        "cta_title": "Send the estimate before you leave",
+        "cta": "Toolbill makes an estimate on your phone in 1 minute, turns it into an invoice with one tap, and into a receipt when you get paid. Works offline, no login. Your first 3 jobs are free.",
+    },
     "alif-garden": {
         "eyebrow": "For parents", "list": "Guides for parents", "more": "More guides for parents",
         "cta_title": "Make letter practice a game",
