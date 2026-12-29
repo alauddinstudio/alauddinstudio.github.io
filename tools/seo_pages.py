@@ -73,7 +73,9 @@ def head(title, desc, url, depth, color, schema):
   <link rel="icon" href="{up}assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+  <link rel="preload" href="{up}assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{up}assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{up}assets/style.css">
   <style>:root {{ --c1: {color[0]}; --c2: {color[1]}; --bg: {color[2]}; }}{EXTRA_CSS}.ar, .forms span, .trace span {{ font-family: 'Amiri Quran', serif; }}</style>
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>

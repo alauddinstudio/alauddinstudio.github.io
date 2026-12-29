@@ -11,6 +11,22 @@ import re
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def icon(path):
+    """Small WebP copy of an icon for <img> tags (the PNG stays: games, og:image and schema use it).
+    Made here when Pillow is installed; without it (the daily Action) an existing .webp is used, else the PNG."""
+    png = ROOT / path
+    webp = png.with_suffix(".webp")
+    if not webp.exists() or webp.stat().st_mtime < png.stat().st_mtime:
+        try:
+            from PIL import Image
+            im = Image.open(png).convert("RGBA")
+            im.thumbnail((256, 256))
+            im.save(webp, "WEBP", quality=85, method=6)
+        except Exception:
+            pass
+    return path[:-4] + ".webp" if webp.exists() else path
 DATA = json.loads((ROOT / "data" / "games.json").read_text(encoding="utf-8"))
 SITE = DATA["site"]
 GAMES = DATA["games"]
@@ -125,9 +141,8 @@ def head(title, desc, image, url, prefix, color, extra="", favicon="favicon.png"
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{url}">
   <link rel="icon" href="{prefix}assets/{favicon}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="{prefix}assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{prefix}assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{prefix}assets/style.css?v={VER}">{extra}
 </head>"""
 
@@ -178,7 +193,7 @@ def build_home():
     cards = []
     for i, g in enumerate(GAMES):
         cards.append(f"""      <a class="game-card reveal" href="../{g['slug']}/" style="--c1:{g['color']};--c2:{g['color2']};--d:{i * 0.07:.2f}s">
-        <div class="art"><img src="../assets/icons/{g['slug']}.png" alt="{E(g['name'])} icon" loading="lazy" width="256" height="256">{badge(g)}</div>
+        <div class="art"><img src="../{icon(f'assets/icons/{g['slug']}.png')}" alt="{E(g['name'])} icon" loading="lazy" width="256" height="256">{badge(g)}</div>
         <h3>{E(g['name'])}</h3>
         <p>{E(g['tagline'])}</p>
         <span class="go">Explore →</span>
@@ -188,14 +203,14 @@ def build_home():
             cards[-1] = f'      <div class="card-col">\n{cards[-1]}\n        {store}\n      </div>'
 
     collage = "".join(
-        f'<img class="ci ci{i}" src="../assets/icons/{g["slug"]}.png" alt="{E(g["name"])}" width="256" height="256">'
+        f'<img class="ci ci{i}" src="../{icon(f'assets/icons/{g["slug"]}.png')}" alt="{E(g["name"])}" width="256" height="256">'
         for i, g in enumerate(GAMES[:6])
     )
     testing = [g for g in GAMES if g["status"] == "testing"]
     tester_band = ""
     if testing:
         chips = "".join(
-            f'<a class="chip" href="../{g["slug"]}/#test" style="--c1:{g["color"]}"><img src="../assets/icons/{g["slug"]}.png" alt="" width="28" height="28">{E(g["name"])}</a>'
+            f'<a class="chip" href="../{g["slug"]}/#test" style="--c1:{g["color"]}"><img src="../{icon(f'assets/icons/{g["slug"]}.png')}" alt="" width="28" height="28">{E(g["name"])}</a>'
             for g in testing
         )
         tester_band = f"""
@@ -292,7 +307,7 @@ def build_game(g):
     elif g["shots"]:
         visual = f"""<div class="phone"><img src="../assets/shots/{slug}-1.jpg" alt="{E(g['name'])} screenshot" width="432" height="768"></div>"""
     else:
-        visual = f'<div class="icon-stage big"><div class="ring"></div><img src="../assets/icons/{slug}.png" alt="" width="256" height="256"></div>'
+        visual = f'<div class="icon-stage big"><div class="ring"></div><img src="../{icon(f'assets/icons/{slug}.png')}" alt="" width="256" height="256"></div>'
     if g["shots"]:
         shots = "".join(
             f'<img src="../assets/shots/{slug}-{i}.jpg" data-big="../assets/shots/{slug}-{i}@2.jpg" alt="{E(g["name"])} screenshot {i}" loading="lazy" width="432" height="768">'
@@ -353,7 +368,7 @@ def build_game(g):
     </section>"""
 
     more_games = "".join(
-        f'<a class="mini" href="../{o["slug"]}/" style="--c1:{o["color"]}"><img src="../assets/icons/{o["slug"]}.png" alt="" loading="lazy" width="256" height="256"><span>{E(o["name"])}</span></a>'
+        f'<a class="mini" href="../{o["slug"]}/" style="--c1:{o["color"]}"><img src="../{icon(f'assets/icons/{o["slug"]}.png')}" alt="" loading="lazy" width="256" height="256"><span>{E(o["name"])}</span></a>'
         for o in others
     )
     links = (
@@ -380,7 +395,7 @@ def build_game(g):
 {inapp}
     <section class="hero game-hero">
       <div class="hero-text">
-        <div class="title-row"><img class="app-icon" src="../assets/icons/{slug}.png" alt="" width="256" height="256">{badge(g)}</div>
+        <div class="title-row"><img class="app-icon" src="../{icon(f'assets/icons/{slug}.png')}" alt="" width="256" height="256">{badge(g)}</div>
         <h1>{E(g['name'])}</h1>
         <p>{E(g['tagline'])}</p>
         <div class="cta-row">{cta}{more}</div>
@@ -431,13 +446,13 @@ def studio_card(g, href, icon, i, highlights):
 def build_studio():
     """The company home page, the site's root."""
     game_cards = [
-        studio_card(g, f"{g['slug']}/", f"assets/icons/{g['slug']}.png", i, [f"{f[0]} {f[1]}" for f in g["features"][:3]])
+        studio_card(g, f"{g['slug']}/", icon(f"assets/icons/{g['slug']}.png"), i, [f"{f[0]} {f[1]}" for f in g["features"][:3]])
         for i, g in enumerate(STUDIO_GAMES)
     ]
-    app_cards = [studio_card(a, f"{a['slug']}/", f"{a['slug']}/icon.png", i, a["highlights"]) for i, a in enumerate(STUDIO_APPS)]
+    app_cards = [studio_card(a, f"{a['slug']}/", icon(f"{a['slug']}/icon.png"), i, a["highlights"]) for i, a in enumerate(STUDIO_APPS)]
     any_live = any(g["status"] == "live" for g in GAMES + APPS)
     store_note = "Find them on Google Play, with more on the way." if any_live else "Coming soon to Google Play and the App Store."
-    icons = [(f"{a['slug']}/icon.png", a["name"]) for a in STUDIO_APPS[:4]] + [(f"assets/icons/{g['slug']}.png", g["name"]) for g in STUDIO_GAMES[:2]]
+    icons = [(icon(f"{a['slug']}/icon.png"), a["name"]) for a in STUDIO_APPS[:4]] + [(icon(f"assets/icons/{g['slug']}.png"), g["name"]) for g in STUDIO_GAMES[:2]]
     collage = "".join(f'<img class="ci ci{i}" src="{src}" alt="{E(name)}" width="256" height="256">' for i, (src, name) in enumerate(icons))
     legal = "".join(
         f'<div><b>{E(a["name"])}</b><a href="{a["slug"]}/privacy.html">Privacy</a><a href="{a["slug"]}/">Support</a></div>'
@@ -735,7 +750,7 @@ def build_app_page(a):
       <p class="sample">{note}</p>
     </section>"""
     others = "".join(
-        f'<a class="mini" href="../{o["slug"]}/" style="--c1:{o["color"]}"><img src="../{o["slug"]}/icon.png" alt="" loading="lazy" width="256" height="256"><span>{E(o["name"])}</span></a>'
+        f'<a class="mini" href="../{o["slug"]}/" style="--c1:{o["color"]}"><img src="../{icon(f'{o["slug"]}/icon.png')}" alt="" loading="lazy" width="256" height="256"><span>{E(o["name"])}</span></a>'
         for o in APPS if o is not a
     )
     home = f'<a class="mini" href="../" style="--c1:#2B2A6B"><img src="../assets/logo-512.png" alt="" loading="lazy" width="256" height="256"><span>All games and apps</span></a>'
@@ -768,7 +783,7 @@ def build_app_page(a):
 
     <section class="hero game-hero">
       <div class="hero-text">
-        <div class="title-row"><img class="app-icon" src="icon.png" alt="" width="256" height="256">{badge(a)}</div>
+        <div class="title-row"><img class="app-icon" src="{icon(f'{slug}/icon.png')[len(slug) + 1:]}" alt="" width="256" height="256">{badge(a)}</div>
         <h1>{E(a['name'])}</h1>
         <p class="app-tag">{E(a['tag'])}</p>
         <p>{E(a['lead'])}</p>
