@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <script>document.documentElement.className = "js";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Gift Budget Per Person: How to Split Your Holiday Budget</title>
+  <title>Gift Budget Per Person Calculator: Split Your Gift Budget</title>
   <meta name="description" content="Pick one total you can afford, subtract other holiday costs, then split the rest across your list. A simple method with an example, tiers and a few cautions.">
   <meta name="theme-color" content="#B5384A">
-  <meta property="og:title" content="Gift Budget Per Person: How to Split Your Holiday Budget">
+  <meta property="og:title" content="Gift Budget Per Person Calculator: Split Your Gift Budget">
   <meta property="og:description" content="Pick one total you can afford, subtract other holiday costs, then split the rest across your list. A simple method with an example, tiers and a few cautions.">
   <meta property="og:image" content="https://alauddinstudio.com/wrapnest/icon.png">
   <meta property="og:url" content="https://alauddinstudio.com/wrapnest/gift-budget-per-person/">
@@ -19,9 +19,9 @@
   <link rel="preload" href="../../assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/style.css?v=7a0f8641">
   <style>:root { --c1: #B5384A; --c2: #E3B65C; --bg: #FBF5EA; }</style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Gift budget per person: a simple way to split it", "description": "Pick one total you can afford, subtract other holiday costs, then split the rest across your list. A simple method with an example, tiers and a few cautions.", "image": "https://alauddinstudio.com/wrapnest/icon.png", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "mainEntityOfPage": "https://alauddinstudio.com/wrapnest/gift-budget-per-person/", "author": {"@type": "Organization", "name": "Alauddin Studio", "url": "https://alauddinstudio.com/"}, "publisher": {"@type": "Organization", "name": "Alauddin Studio", "url": "https://alauddinstudio.com/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Gift budget per person: a simple way to split it (calculator)", "description": "Pick one total you can afford, subtract other holiday costs, then split the rest across your list. A simple method with an example, tiers and a few cautions.", "image": "https://alauddinstudio.com/wrapnest/icon.png", "datePublished": "2026-12-29", "dateModified": "2026-12-30", "mainEntityOfPage": "https://alauddinstudio.com/wrapnest/gift-budget-per-person/", "author": {"@type": "Organization", "name": "Alauddin Studio", "url": "https://alauddinstudio.com/"}, "publisher": {"@type": "Organization", "name": "Alauddin Studio", "url": "https://alauddinstudio.com/"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much should I spend per person?", "acceptedAnswer": {"@type": "Answer", "text": "There is no right number. National averages are only a guide. Your own income and other costs decide, so start from what you can afford in total."}}, {"@type": "Question", "name": "Should everyone get the same amount?", "acceptedAnswer": {"@type": "Answer", "text": "Not necessarily. Many people use tiers: more for close family, less for coworkers or teachers. Group gifts and exchanges often have a fixed cap."}}, {"@type": "Question", "name": "What if I go over on one person?", "acceptedAnswer": {"@type": "Answer", "text": "Take it from another person's budget or from a later gift, so the total stays the same. Seeing what is left after each purchase helps."}}, {"@type": "Question", "name": "Do I include wrapping and shipping?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Count them in the price of the gift, or they will quietly push the total over."}}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Alauddin Studio", "item": "https://alauddinstudio.com/"}, {"@type": "ListItem", "position": 2, "name": "Wrapnest", "item": "https://alauddinstudio.com/wrapnest/"}, {"@type": "ListItem", "position": 3, "name": "Gift budget per person: a simple way to split it", "item": "https://alauddinstudio.com/wrapnest/gift-budget-per-person/"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Alauddin Studio", "item": "https://alauddinstudio.com/"}, {"@type": "ListItem", "position": 2, "name": "Wrapnest", "item": "https://alauddinstudio.com/wrapnest/"}, {"@type": "ListItem", "position": 3, "name": "Gift budget per person: a simple way to split it (calculator)", "item": "https://alauddinstudio.com/wrapnest/gift-budget-per-person/"}]}</script>
 </head>
 <body class="app-page">
   <div class="sky" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -32,11 +32,48 @@
       <nav class="nav"><a href="../">Wrapnest</a><a href="../#guides">All guides</a></nav>
     </header>
     <article class="guide">
-      <h1>Gift budget per person: a simple way to split it</h1>
-      <p class="updated">Updated December 29, 2026</p>
+      <h1>Gift budget per person: a simple way to split it (calculator)</h1>
+      <p class="updated">Updated December 30, 2026</p>
       <p class="answer">Start with the total you can afford for the whole holiday, not an average. Take out other costs such as travel and food, then divide what is left among the people you buy for. Group people into tiers (close family, friends, coworkers) and give each tier an amount. Write each budget down before you shop.</p>
       
-      <h2>Step by step</h2>
+      <h2>Calculator</h2>
+<style>
+.wn-calc { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--shadow); margin: 8px 0 18px; }
+.wn-calc label { display: grid; gap: 6px; font-weight: 700; }
+.wn-calc .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wn-calc input { font: inherit; font-weight: 500; padding: 10px 12px; border-radius: 12px; border: 1px solid #d9d2e6; background: #fff; color: var(--ink); min-width: 0; }
+.wn-calc table { margin: 0; }
+.wn-calc td:last-child { font-weight: 800; color: var(--c1); text-align: right; }
+</style>
+<form class="wn-calc" id="wn-calc" onsubmit="return false">
+<label>Total you can spend <input id="wn-total" type="number" min="0" value="400" inputmode="decimal"></label>
+<label>Other costs (travel, food, wrapping) <input id="wn-other" type="number" min="0" value="0" inputmode="decimal"></label>
+<span class="three">
+<label>Close family <input id="wn-a" type="number" min="0" value="3" inputmode="numeric"></label>
+<label>Friends <input id="wn-b" type="number" min="0" value="4" inputmode="numeric"></label>
+<label>Others <input id="wn-c" type="number" min="0" value="3" inputmode="numeric"></label>
+</span>
+<table aria-live="polite">
+<tr><td>Each close family member</td><td id="wn-oa"></td></tr>
+<tr><td>Each friend</td><td id="wn-ob"></td></tr>
+<tr><td>Each of the others</td><td id="wn-oc"></td></tr>
+</table>
+</form>
+<script>
+(function () {
+  var ids = ["wn-total", "wn-other", "wn-a", "wn-b", "wn-c"];
+  function v(id) { var n = parseFloat(document.getElementById(id).value); return n > 0 ? n : 0; }
+  function calc() {
+    var left = Math.max(v("wn-total") - v("wn-other"), 0), a = v("wn-a"), b = v("wn-b"), c = v("wn-c");
+    var shares = a * 3 + b * 2 + c, unit = shares ? left / shares : 0;
+    function put(id, n, w) { document.getElementById(id).textContent = n ? Math.floor(unit * w).toLocaleString("en-US") : "–"; }
+    put("wn-oa", a, 3); put("wn-ob", b, 2); put("wn-oc", c, 1);
+  }
+  ids.forEach(function (id) { document.getElementById(id).addEventListener("input", calc); }); calc();
+})();
+</script>
+<p>Close family get 3 shares, friends 2 and others 1, so close family get the most. Amounts are rounded down, so you stay under your total. It works the same for one birthday or a whole holiday.</p>
+<h2>Step by step</h2>
 <ol>
 <li><b>Choose a total.</b> What can you afford to spend on gifts across the whole season? Use your own situation, not a national average.</li>
 <li><b>Take out other costs.</b> Travel, food and decorations come out first. The rest is for gifts.</li>
@@ -54,7 +91,7 @@
 <li>"Small extras" for people not on the list.</li>
 <li>A spreadsheet row that is not in the total.</li>
 </ul>
-      <aside class="guide-cta"><img src="../icon.png" alt="" width="56" height="56"><div><b>Put every gift on one list</b><p>Wrapnest keeps everyone on your list, a budget for each person, and what is bought and wrapped. No account, and your lists stay on your phone. Up to 3 people are free.</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.alauddin.wrapnest&referrer=utm_source%3Dalauddinstudio.com%26utm_medium%3Dwebsite%26utm_campaign%3Dgift-budget-per-person" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5v19l10-9.5z" fill="#fff" opacity=".95"/><path d="M14 12l3.2 3.1L21 13c.9-.5.9-1.5 0-2l-3.8-2.1z" fill="#fff" opacity=".7"/><path d="M4 2.5L14 12l3.2-3.1L5.4 2.2c-.5-.3-1-.2-1.4.3z" fill="#fff" opacity=".85"/><path d="M4 21.5c.4.5.9.6 1.4.3l11.8-6.7L14 12z" fill="#fff" opacity=".6"/></svg> Get Wrapnest on Google Play</a></div></aside>
+      <aside class="guide-cta"><img src="../icon.png" alt="" width="56" height="56"><div><b>Put every gift on one list</b><p>Wrapnest keeps everyone on your list for a birthday, Christmas or any other day, with a budget for each person and what is bought and wrapped. No account, and your lists stay on your phone. Up to 3 people are free.</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.alauddin.wrapnest&referrer=utm_source%3Dalauddinstudio.com%26utm_medium%3Dwebsite%26utm_campaign%3Dgift-budget-per-person" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5v19l10-9.5z" fill="#fff" opacity=".95"/><path d="M14 12l3.2 3.1L21 13c.9-.5.9-1.5 0-2l-3.8-2.1z" fill="#fff" opacity=".7"/><path d="M4 2.5L14 12l3.2-3.1L5.4 2.2c-.5-.3-1-.2-1.4.3z" fill="#fff" opacity=".85"/><path d="M4 21.5c.4.5.9.6 1.4.3l11.8-6.7L14 12z" fill="#fff" opacity=".6"/></svg> Get Wrapnest on Google Play</a></div></aside>
       <h2>Questions and answers</h2>
       <div class="faqs"><details class="faq"><summary>How much should I spend per person?</summary><p>There is no right number. National averages are only a guide. Your own income and other costs decide, so start from what you can afford in total.</p></details><details class="faq"><summary>Should everyone get the same amount?</summary><p>Not necessarily. Many people use tiers: more for close family, less for coworkers or teachers. Group gifts and exchanges often have a fixed cap.</p></details><details class="faq"><summary>What if I go over on one person?</summary><p>Take it from another person&#x27;s budget or from a later gift, so the total stays the same. Seeing what is left after each purchase helps.</p></details><details class="faq"><summary>Do I include wrapping and shipping?</summary><p>Yes. Count them in the price of the gift, or they will quietly push the total over.</p></details></div>
       <h2>Sources</h2>

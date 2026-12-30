@@ -1,10 +1,10 @@
 <!--
 {
  "order": 2,
- "h1": "Gift budget per person: a simple way to split it",
- "title": "Gift Budget Per Person: How to Split Your Holiday Budget",
+ "h1": "Gift budget per person: a simple way to split it (calculator)",
+ "title": "Gift Budget Per Person Calculator: Split Your Gift Budget",
  "description": "Pick one total you can afford, subtract other holiday costs, then split the rest across your list. A simple method with an example, tiers and a few cautions.",
- "teaser": "Start with the total you can afford, then split it.",
+ "teaser": "A quick calculator: start with the total you can afford, then split it.",
  "answer": "Start with the total you can afford for the whole holiday, not an average. Take out other costs such as travel and food, then divide what is left among the people you buy for. Group people into tiers (close family, friends, coworkers) and give each tier an amount. Write each budget down before you shop.",
  "faq": [
   [
@@ -39,10 +39,47 @@
   ]
  ],
  "date": "2026-12-29",
- "updated": "2026-12-29",
- "updated_text": "December 29, 2026"
+ "updated": "2026-12-30",
+ "updated_text": "December 30, 2026"
 }
 -->
+<h2>Calculator</h2>
+<style>
+.wn-calc { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--shadow); margin: 8px 0 18px; }
+.wn-calc label { display: grid; gap: 6px; font-weight: 700; }
+.wn-calc .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wn-calc input { font: inherit; font-weight: 500; padding: 10px 12px; border-radius: 12px; border: 1px solid #d9d2e6; background: #fff; color: var(--ink); min-width: 0; }
+.wn-calc table { margin: 0; }
+.wn-calc td:last-child { font-weight: 800; color: var(--c1); text-align: right; }
+</style>
+<form class="wn-calc" id="wn-calc" onsubmit="return false">
+<label>Total you can spend <input id="wn-total" type="number" min="0" value="400" inputmode="decimal"></label>
+<label>Other costs (travel, food, wrapping) <input id="wn-other" type="number" min="0" value="0" inputmode="decimal"></label>
+<span class="three">
+<label>Close family <input id="wn-a" type="number" min="0" value="3" inputmode="numeric"></label>
+<label>Friends <input id="wn-b" type="number" min="0" value="4" inputmode="numeric"></label>
+<label>Others <input id="wn-c" type="number" min="0" value="3" inputmode="numeric"></label>
+</span>
+<table aria-live="polite">
+<tr><td>Each close family member</td><td id="wn-oa"></td></tr>
+<tr><td>Each friend</td><td id="wn-ob"></td></tr>
+<tr><td>Each of the others</td><td id="wn-oc"></td></tr>
+</table>
+</form>
+<script>
+(function () {
+  var ids = ["wn-total", "wn-other", "wn-a", "wn-b", "wn-c"];
+  function v(id) { var n = parseFloat(document.getElementById(id).value); return n > 0 ? n : 0; }
+  function calc() {
+    var left = Math.max(v("wn-total") - v("wn-other"), 0), a = v("wn-a"), b = v("wn-b"), c = v("wn-c");
+    var shares = a * 3 + b * 2 + c, unit = shares ? left / shares : 0;
+    function put(id, n, w) { document.getElementById(id).textContent = n ? Math.floor(unit * w).toLocaleString("en-US") : "–"; }
+    put("wn-oa", a, 3); put("wn-ob", b, 2); put("wn-oc", c, 1);
+  }
+  ids.forEach(function (id) { document.getElementById(id).addEventListener("input", calc); }); calc();
+})();
+</script>
+<p>Close family get 3 shares, friends 2 and others 1, so close family get the most. Amounts are rounded down, so you stay under your total. It works the same for one birthday or a whole holiday.</p>
 <h2>Step by step</h2>
 <ol>
 <li><b>Choose a total.</b> What can you afford to spend on gifts across the whole season? Use your own situation, not a national average.</li>
