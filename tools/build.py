@@ -562,7 +562,7 @@ GUIDE_TEXT = {
     "wrapnest": {
         "eyebrow": "Gift planning", "list": "Gift planning guides", "more": "More gift guides",
         "cta_title": "Put every gift on one list",
-        "cta": "Wrapnest keeps everyone on your list, a budget for each person, and what is bought and wrapped. No account, and your lists stay on your phone. Up to 3 people are free.",
+        "cta": "Wrapnest keeps everyone on your list for a birthday, Christmas or any other day, with a budget for each person and what is bought and wrapped. No account, and your lists stay on your phone. Up to 3 people are free.",
     },
     "kinring": {
         "eyebrow": "Family time", "list": "Guides for staying close", "more": "More guides",

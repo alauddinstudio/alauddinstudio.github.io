@@ -1,0 +1,105 @@
+<!--
+{
+ "order": 4,
+ "h1": "How much money will you save if you quit vaping?",
+ "title": "Vape Money Saved Calculator: What Quitting Saves You",
+ "description": "Type what you spend on vapes, pods or juice. See what quitting saves in a month, a year and 5 years, and what cutting down by half saves.",
+ "teaser": "Type what you spend, see what you keep in a month, a year and 5 years.",
+ "answer": "Take what you spend on vaping in a week and multiply by 52 for a year. If you spend 25 a week on pods or disposables, that is 1,300 a year and 6,500 in 5 years. Cutting down by half saves half of that.",
+ "faq": [
+  [
+   "How do I work out what I spend on vaping?",
+   "Count what you bought in the last 2 weeks: disposables, pods, coils, e-liquid and chargers. Divide by 2 for a week. Receipts or your bank app help, because the small buys are easy to forget."
+  ],
+  [
+   "Is it cheaper than smoking?",
+   "Often, but it still adds up. Smokefree.gov's quit plan tool shows the same idea for cigarettes: what you spend each day, turned into money for a week, a month and a year."
+  ],
+  [
+   "What if I only cut down?",
+   "Then you save part of it. Use the slider to see the money at half, a quarter or any other amount. Cutting down step by step is how many people get to zero."
+  ],
+  [
+   "What should I do with the money?",
+   "Give it a job. Many people move the saved money into a separate pot each week and buy something they want after a month. Seeing it grow is a good reason to keep going."
+  ]
+ ],
+ "sources": [
+  [
+   "Smokefree.gov: Build Your Quit Plan",
+   "https://smokefree.gov/build-your-quit-plan"
+  ],
+  [
+   "Smokefree.gov: Get Ready to Quit Vaping",
+   "https://smokefree.gov/quit-vaping-resources/get-ready-to-quit-vaping"
+  ]
+ ],
+ "date": "2026-12-30",
+ "updated": "2026-12-30",
+ "updated_text": "December 30, 2026"
+}
+-->
+<h2>Calculator</h2>
+<style>
+.qk-calc { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--shadow); margin: 8px 0 18px; }
+.qk-calc label { display: grid; gap: 6px; font-weight: 700; }
+.qk-calc .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.qk-calc input, .qk-calc select { font: inherit; font-weight: 500; padding: 10px 12px; border-radius: 12px; border: 1px solid #d9d2e6; background: #fff; color: var(--ink); }
+.qk-calc input[type=range] { padding: 0; }
+.qk-calc table { margin: 0; }
+.qk-calc td:last-child { font-weight: 800; color: var(--c1); text-align: right; }
+</style>
+<form class="qk-calc" id="qk-calc" onsubmit="return false">
+<label>What you spend on vaping
+<span class="row"><input id="qk-amt" type="number" min="0" step="0.5" value="25" inputmode="decimal" aria-label="Amount">
+<select id="qk-per" aria-label="How often"><option value="365">a day</option><option value="52" selected>a week</option><option value="12">a month</option></select></span></label>
+<label>How much you stop: <span id="qk-pct-out">100%</span>
+<input id="qk-pct" type="range" min="10" max="100" step="10" value="100"></label>
+<table aria-live="polite">
+<tr><td>In 1 month</td><td id="qk-m"></td></tr>
+<tr><td>In 1 year</td><td id="qk-y"></td></tr>
+<tr><td>In 5 years</td><td id="qk-5"></td></tr>
+</table>
+</form>
+<script>
+(function () {
+  var amt = document.getElementById("qk-amt"), per = document.getElementById("qk-per"), pct = document.getElementById("qk-pct");
+  function f(n) { return Math.round(n).toLocaleString("en-US"); }
+  function calc() {
+    var a = parseFloat(amt.value), p = parseInt(pct.value, 10) / 100;
+    document.getElementById("qk-pct-out").textContent = pct.value + "%";
+    if (!(a >= 0)) { a = 0; }
+    var year = a * parseInt(per.value, 10) * p;
+    document.getElementById("qk-m").textContent = f(year / 12);
+    document.getElementById("qk-y").textContent = f(year);
+    document.getElementById("qk-5").textContent = f(year * 5);
+  }
+  amt.addEventListener("input", calc); per.addEventListener("change", calc); pct.addEventListener("input", calc); calc();
+})();
+</script>
+<p>The numbers are in your own money (dollars, pounds, euros or any other). Prices change, so read them as a rough guide.</p>
+<h2>How the math works</h2>
+<ul>
+<li><b>A day:</b> times 365 for a year.</li>
+<li><b>A week:</b> times 52 for a year.</li>
+<li><b>A month:</b> times 12 for a year.</li>
+</ul>
+<p>Then the slider takes a part of it. 100% means you stop. 50% means you vape half as much.</p>
+<table>
+<tr><th>You spend a week</th><th>1 year</th><th>5 years</th><th>Half as much, 1 year</th></tr>
+<tr><td>10</td><td>520</td><td>2,600</td><td>260</td></tr>
+<tr><td>20</td><td>1,040</td><td>5,200</td><td>520</td></tr>
+<tr><td>30</td><td>1,560</td><td>7,800</td><td>780</td></tr>
+<tr><td>50</td><td>2,600</td><td>13,000</td><td>1,300</td></tr>
+</table>
+<h2>Count it honestly</h2>
+<p>Disposables, pods, coils, e-liquid, chargers, the extra one you buy when the old one runs out early. Look at the last 2 weeks of receipts or your bank app. Most people find the real number is higher than the one they guessed.</p>
+<h2>Make the money easy to see</h2>
+<ul>
+<li><b>Write down your reasons.</b> Smokefree.gov suggests making a list of why you want to quit and keeping it where you see it, like on your phone. Money is a good one to put on it.</li>
+<li><b>Move it each week.</b> Put what you did not spend into a separate pot. A number that grows is easier to stick with than a promise.</li>
+<li><b>Plan a reward.</b> Pick something you want for the end of the first month, and pay for it with the vape money.</li>
+<li><b>Cut down if stopping feels too big.</b> A smaller number each week still saves money from the first day.</li>
+</ul>
+<h2>Need more help?</h2>
+<p>In the US you can call 1-800-QUIT-NOW, or text QUIT to 47848 for Smokefree.gov's free text program. This page is general information, not medical advice.</p>
