@@ -36,6 +36,8 @@ jobs:
         run: |
           python3 tools/build.py
           python3 tools/seo_pages.py
+          # Pages in data/noindex.json: noindex,follow and out of sitemap.xml (see tools/prune.py)
+          python3 tools/prune.py
 
       # Old app builds ask about an update again once a day (never a lock):
       # raises `latest` in <app>/app.json by one. Starts by itself once the

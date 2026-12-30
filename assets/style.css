@@ -648,6 +648,8 @@ section { scroll-margin-top: 16px; }
 @media (max-width: 420px) { .guide table { font-size: 14px; } .guide th, .guide td { padding: 8px; } }
 .guide figure { margin: 18px 0; }
 .guide figure img { width: 100%; height: auto; border-radius: 18px; }
+.guide .video { max-width: 320px; margin: 8px auto 20px; }
+.guide .video iframe { display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 18px; background: #000; }
 .guide figcaption { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
 .guide-cta { display: flex; align-items: flex-start; gap: 14px; margin: 28px 0; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--shadow); }
 .guide-cta > img { width: 56px; height: 56px; border-radius: 14px; flex: none; }

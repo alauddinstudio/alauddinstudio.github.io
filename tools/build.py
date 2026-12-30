@@ -41,6 +41,17 @@ STUDIO_APPS = sorted(APPS, key=lambda a: SITE.get("apps_first", []).index(a["slu
 E = html.escape
 # Changes whenever the CSS/JS changes, so browsers never mix a new page with an old cached file.
 # Line endings are made LF first, so a Windows checkout (CRLF) gives the same hash as the server.
+PLAY_DEV = "https://play.google.com/store/apps/dev?id=5978494099891833542"
+
+
+def org_ld():
+    """The studio as one Organization, used on the home and About pages (sameAs: our own store and social profiles)."""
+    same = [PLAY_DEV] + sorted({u for a in APPS for _, u in a.get("social", [])})
+    return {"@type": "Organization", "@id": STUDIO_URL + "#org", "name": COMPANY, "url": STUDIO_URL,
+            "logo": STUDIO_URL + "assets/logo-512.png", "email": SITE["email"], "foundingDate": "2026",
+            "address": {"@type": "PostalAddress", "addressCountry": "BD"}, "sameAs": same}
+
+
 VER = hashlib.md5(b"".join((ROOT / "assets" / f).read_bytes().replace(b"\r\n", b"\n") for f in ("style.css", "app.js"))).hexdigest()[:8]
 
 STATUS = {
@@ -383,7 +394,7 @@ def build_game(g):
     style += ld({
         "@context": "https://schema.org", "@type": "VideoGame", "name": g["title"], "description": g["intro"],
         "url": BASE + slug + "/", "image": BASE + "assets/icons/" + slug + ".png", "applicationCategory": "Game",
-        "operatingSystem": "Android, iOS", "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
+        "operatingSystem": "Android, iOS", "publisher": {"@type": "Organization", "@id": STUDIO_URL + "#org", "name": COMPANY, "url": STUDIO_URL},
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
     }) + ld(faq_ld(g["faq"]))
 
@@ -470,15 +481,13 @@ def build_studio():
     links = f"""<div class="foot-cols">
         <div><b>Apps</b>{app_links}</div>
         <div><b>Games</b>{game_links}</div>
-        <div><b>Studio</b><a href="#about">About us</a><a href="#contact">Contact</a></div>
+        <div><b>Studio</b><a href="about/">About us</a><a href="#contact">Contact</a></div>
         <div><b>{E(SITE["social"]["title"])}</b>{social}</div>
       </div>
       <details class="legal"><summary>Privacy and support</summary><div class="legal-rows">{legal}</div></details>"""
     desc = "Alauddin Studio makes useful apps and cozy games for Android and iPhone."
-    extra = '\n  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">' + ld({
-        "@context": "https://schema.org", "@type": "Organization", "name": COMPANY, "url": STUDIO_URL,
-        "logo": STUDIO_URL + "assets/logo-512.png", "email": SITE["email"],
-    })
+    extra = '\n  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">' + ld({"@context": "https://schema.org", "@graph": [
+        org_ld(), {"@type": "WebSite", "@id": STUDIO_URL + "#site", "name": COMPANY, "url": STUDIO_URL, "publisher": {"@id": STUDIO_URL + "#org"}}]})
     page = f"""{head(COMPANY + ": useful apps and cozy games", desc, STUDIO_URL + "assets/og.png", STUDIO_URL, "", "#EEF5FF", extra)}
 <body class="studio">
 {backdrop()}
@@ -674,6 +683,17 @@ def build_guides():
             if g.get("image"):
                 hero = (f'<figure><img src="{g["image"]}" alt="{E(g["image_alt"])}" width="{g["image_size"][0]}" height="{g["image_size"][1]}">'
                         f'<figcaption>{g["image_credit"]}</figcaption></figure>')
+            # Our own YouTube video on the same question (header "video"): shown after the box, lazy, with VideoObject.
+            video, video_ld = "", ""
+            if g.get("video"):
+                v = g["video"]
+                video = (f'<h2>{"Video" if de else "Watch"}: {E(v["title"])}</h2>'
+                         f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{v["id"]}" title="{E(v["title"])}" loading="lazy" '
+                         f'allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>')
+                video_ld = ld({"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["description"],
+                               "thumbnailUrl": f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg", "uploadDate": v["date"],
+                               "duration": f"PT{v['seconds']}S", "embedUrl": f"https://www.youtube.com/embed/{v['id']}",
+                               "publisher": {"@type": "Organization", "@id": STUDIO_URL + "#org", "name": COMPANY, "url": STUDIO_URL}})
             words = GUIDE_DE[a["slug"]] if de else GUIDE_TEXT[a["slug"]]
             play = play_url(a, ("de-" if de else "") + g["slug"]) + ("&hl=de" if de else "")
             btn = f'{a["name"]} bei Google Play' if de else f'Get {a["name"]} on Google Play'
@@ -687,9 +707,9 @@ def build_guides():
   <style>:root {{ --c1: {a['color']}; --c2: {a['color2']}; --bg: {a['bg']}; }}</style>""" + ld({
                 "@context": "https://schema.org", "@type": "Article", "headline": g["h1"], "description": g["description"],
                 "image": image, "datePublished": g["date"], "dateModified": g["updated"], "mainEntityOfPage": url,
-                "author": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
-                "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
-            }) + ld(faq_ld(g["faq"])) + ld({
+                "author": {"@type": "Organization", "@id": STUDIO_URL + "#org", "name": COMPANY, "url": STUDIO_URL},
+                "publisher": {"@type": "Organization", "@id": STUDIO_URL + "#org", "name": COMPANY, "url": STUDIO_URL},
+            }) + ld(faq_ld(g["faq"])) + video_ld + ld({
                 "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": COMPANY, "item": STUDIO_URL},
                     {"@type": "ListItem", "position": 2, "name": a["name"], "item": BASE + a["slug"] + "/"},
@@ -706,6 +726,7 @@ def build_guides():
       {hero}
       {g["body"]}
       {box}
+      {video}
       <h2>{"Fragen und Antworten" if de else "Questions and answers"}</h2>
       <div class="faqs">{faq}</div>
       <h2>{"Quellen" if de else "Sources"}</h2>
@@ -779,7 +800,7 @@ def build_app_page(a):
   <style>:root {{ --c1: {a['color']}; --c2: {a['color2']}; --bg: {a['bg']}; }}</style>""" + ld({
         "@context": "https://schema.org", "@type": "MobileApplication", "name": a["title"], "description": a["description"],
         "url": url, "image": url + "icon.png", "applicationCategory": a["category"], "operatingSystem": "Android, iOS",
-        "publisher": {"@type": "Organization", "name": COMPANY, "url": STUDIO_URL},
+        "publisher": {"@type": "Organization", "@id": STUDIO_URL + "#org", "name": COMPANY, "url": STUDIO_URL},
     }) + ld(faq_ld(a["faq"])) + ld({
         "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": COMPANY, "item": STUDIO_URL},
@@ -837,11 +858,57 @@ def build_app_page(a):
     print("built", out.relative_to(ROOT))
 
 
+def build_about():
+    """/about/: who makes the site and how its pages are made (the "who, how and why" Google's quality guidelines ask about)."""
+    url = BASE + "about/"
+    apps = "".join(f'<li><a href="../{a["slug"]}/">{E(a["name"])}</a>: {E(a["tagline"])}</li>' for a in STUDIO_APPS)
+    games = ", ".join(f'<a href="../{g["slug"]}/">{E(g["name"])}</a>' for g in STUDIO_GAMES)
+    desc = "Alauddin Studio is a small independent app and game studio in Bangladesh. Who we are, what we make and how our guides and pressure pages are made."
+    extra = ld({"@context": "https://schema.org", "@graph": [
+        org_ld(),
+        {"@type": "AboutPage", "@id": url, "url": url, "name": "About " + COMPANY, "description": desc,
+         "about": {"@id": STUDIO_URL + "#org"}, "isPartOf": {"@id": STUDIO_URL + "#site"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": COMPANY, "item": STUDIO_URL},
+            {"@type": "ListItem", "position": 2, "name": "About", "item": url}]}]})
+    page = f"""{head("About " + COMPANY + ": who we are and how we work", desc, STUDIO_URL + "assets/og.png", url, "../", "#EEF5FF", extra)}
+<body class="app-page">
+{backdrop()}
+  <div class="wrap">
+{topbar("../", '<a href="../#apps">Apps</a><a href="../#games">Games</a><a href="../#contact">Contact</a>', COMPANY, studio_mark("../"))}
+    <article class="guide">
+      <h1>About {COMPANY}</h1>
+      <p class="answer">{COMPANY} is a small independent studio in Bangladesh, started in 2026. We make simple Android and iPhone apps that each solve one everyday problem, and gentle idle games. Everything on this site is written and checked by the people who build the apps.</p>
+      <h2>What we make</h2>
+      <ul>{apps}</ul>
+      <p>Games: {games}.</p>
+      <h2>How our pages are made</h2>
+      <ul>
+        <li><b>Guides</b> answer one real question each. Every guide lists the sources it draws on at the bottom, and shows when it was last updated. Health-related guides only repeat public advice from health services and universities, and are not medical advice.</li>
+        <li><b>Paincast pressure pages</b> are rebuilt every morning from the MET Norway forecast (CC BY 4.0). For US cities, the past 7 days come from National Weather Service station readings. They are weather information, not medical advice.</li>
+        <li><b>Quran memorization plans and Noorani Qaida letter pages</b> are made from each surah's ayah count and each letter's forms, to help learners plan their practice in Zaytun and Alif Garden.</li>
+        <li>We do not buy reviews or links, and we do not publish pages just to fill the site. Pages that do not help anyone are taken out of search.</li>
+      </ul>
+      <h2>Privacy</h2>
+      <p>Every app and game has its own plain privacy policy, linked from its page. We collect as little as we can.</p>
+      <h2>Contact</h2>
+      <p>Found a mistake on a page, or have a question? Email <a href="mailto:{SITE['email']}">{SITE['email']}</a>. Your message reaches the people who build the apps, and we fix errors we are told about.</p>
+      <p>Find all our apps on <a href="{PLAY_DEV}" target="_blank" rel="noopener">Google Play</a>.</p>
+    </article>
+  </div>
+{footer("../", "", COMPANY, studio_mark("../"), "Little ideas, a touch of magic.")}"""
+    out = ROOT / "about" / "index.html"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(page, encoding="utf-8", newline="\n")
+    print("built about/index.html")
+
+
 build_home()
 for game in GAMES:
     build_game(game)
 build_studio()
+build_about()
 for app in APPS:
     build_app_page(app)
 guide_paths = build_guides()
-write_seo_files(ROOT, BASE, ["", "games/"] + [g["slug"] + "/" for g in GAMES + APPS] + guide_paths + city_paths(), set(city_paths()))
+write_seo_files(ROOT, BASE, ["", "about/", "games/"] + [g["slug"] + "/" for g in GAMES + APPS] + guide_paths + city_paths(), set(city_paths()))
